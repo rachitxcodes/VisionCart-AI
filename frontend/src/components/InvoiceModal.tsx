@@ -30,24 +30,24 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ invoice, isOpen, onC
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
+      <div className="rv-glass rv-top-glow-line rounded-[14px] w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="bg-gradient-to-r from-emerald-950/60 to-slate-900 border-b border-emerald-800/30 p-6 flex items-center justify-between">
+        <div className="bg-gradient-to-r from-[#45b558]/15 via-[#120d1d] to-black border-b border-white/[0.08] p-6 flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            <div className="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center border border-emerald-500/30">
+            <div className="w-12 h-12 rounded-xl bg-[#45b558]/15 text-[#45b558] flex items-center justify-center border border-[#45b558]/35">
               <CheckCircle2 className="w-7 h-7" />
             </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Payment Successful!</h2>
-              <p className="text-xs text-emerald-400 font-mono tracking-wide">
+              <h2 className="text-xl font-bold text-[#f7f7f8]">Payment Successful!</h2>
+              <p className="text-xs text-[#45b558] font-mono tracking-wide">
                 Invoice #{invoice.invoice_number}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-white p-2 rounded-lg bg-slate-800/60 hover:bg-slate-800 transition-colors"
+            className="text-[#8b8988] hover:text-[#f7f7f8] p-2 rounded-full bg-white/[0.04] hover:bg-white/[0.08] transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -145,10 +145,10 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ invoice, isOpen, onC
         </div>
 
         {/* Footer Actions */}
-        <div className="bg-slate-900 border-t border-slate-800 p-4 flex flex-col sm:flex-row items-center justify-end space-y-2 sm:space-y-0 sm:space-x-3">
+        <div className="bg-black/50 border-t border-white/[0.08] p-4 flex flex-col sm:flex-row items-center justify-end space-y-2 sm:space-y-0 sm:space-x-3">
           <button
             onClick={onClose}
-            className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-xs flex items-center justify-center space-x-2 transition-colors"
+            className="rv-btn-secondary w-full sm:w-auto px-5 py-2.5 rounded-full font-medium text-xs flex items-center justify-center space-x-2"
           >
             <PlusCircle className="w-4 h-4" />
             <span>New Transaction</span>
@@ -156,7 +156,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ invoice, isOpen, onC
 
           <button
             onClick={handleDownloadPdf}
-            className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs flex items-center justify-center space-x-2 shadow-lg shadow-emerald-600/20 transition-all hover:scale-[1.02]"
+            className="rv-btn-primary w-full sm:w-auto px-6 py-2.5 rounded-full font-semibold text-xs flex items-center justify-center space-x-2"
           >
             <Download className="w-4 h-4" />
             <span>Download Tax Invoice (PDF)</span>

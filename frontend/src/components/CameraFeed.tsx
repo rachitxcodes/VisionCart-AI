@@ -387,25 +387,25 @@ export const CameraFeed: React.FC<CameraFeedProps> = ({
   }, [stopCamera, clearOverlay]);
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl flex flex-col">
+    <div className="rv-glass rv-top-glow-line rounded-[14px] overflow-hidden flex flex-col">
       {/* Feed Header */}
-      <div className="p-4 bg-slate-950/60 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+      <div className="p-4 bg-black/40 border-b border-white/[0.07] flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center space-x-2">
           <div className="relative flex h-3 w-3">
             {(isCameraActive || isMockStreaming) && (
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#45b558] opacity-75"></span>
             )}
             <span
               className={`relative inline-flex rounded-full h-3 w-3 ${
-                isCameraActive || isMockStreaming ? 'bg-emerald-500' : 'bg-slate-600'
+                isCameraActive || isMockStreaming ? 'bg-[#45b558]' : 'bg-[#8b8988]/50'
               }`}
             ></span>
           </div>
-          <span className="font-semibold text-sm text-white">Live AI Vision Scanner</span>
+          <span className="font-semibold text-sm text-[#f7f7f8]">Live AI Vision Scanner</span>
 
           {/* Active Detector Mode / Error Badge */}
           {detectorError ? (
-            <span className="text-[10px] font-bold text-white bg-rose-600 px-2 py-0.5 rounded-full uppercase tracking-wider animate-pulse flex items-center space-x-1">
+            <span className="text-[10px] font-bold text-white bg-[#f03b2a] px-2 py-0.5 rounded-full uppercase tracking-wider animate-pulse flex items-center space-x-1">
               <span>DETECTOR ERROR</span>
             </span>
           ) : DETECTOR_RUNNER === 'browser' ? (
@@ -419,17 +419,17 @@ export const CameraFeed: React.FC<CameraFeedProps> = ({
               </span>
             )
           ) : isMockStreaming || detectorMode === 'mock' ? (
-            <span className="text-[10px] font-bold text-amber-950 bg-amber-400 px-2 py-0.5 rounded-full uppercase tracking-wider">
+            <span className="text-[10px] font-bold text-[#f7f7f8] bg-[#9312ff]/30 border border-[#9312ff]/50 px-2 py-0.5 rounded-full uppercase tracking-wider">
               MOCK
             </span>
           ) : (
-            <span className="text-[10px] font-bold text-emerald-950 bg-emerald-400 px-2 py-0.5 rounded-full uppercase tracking-wider">
+            <span className="text-[10px] font-bold text-[#45b558] bg-[#45b558]/15 border border-[#45b558]/40 px-2 py-0.5 rounded-full uppercase tracking-wider">
               REAL
             </span>
           )}
 
           {lastInferenceTime !== null && (
-            <span className="text-[11px] font-mono text-slate-400 bg-slate-800 px-2 py-0.5 rounded border border-slate-700">
+            <span className="text-[11px] font-mono text-[#8b8988] bg-white/[0.04] px-2 py-0.5 rounded-full border border-white/10">
               {lastInferenceTime}ms | {detectionCount} items
             </span>
           )}
@@ -439,7 +439,7 @@ export const CameraFeed: React.FC<CameraFeedProps> = ({
         <div className="flex items-center space-x-2">
           <Link
             to="/guide#guide-2"
-            className="text-slate-400 hover:text-indigo-400 p-1 rounded-lg hover:bg-slate-800 transition-colors"
+            className="text-[#8b8988] hover:text-[#c77dff] p-1.5 rounded-full hover:bg-white/[0.06] transition-colors"
             title="Camera Scanning Guide"
           >
             <HelpCircle className="w-4 h-4" />
@@ -448,7 +448,7 @@ export const CameraFeed: React.FC<CameraFeedProps> = ({
           {isCameraActive ? (
             <button
               onClick={stopCamera}
-              className="px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-950/50 hover:bg-rose-900/60 text-rose-300 border border-rose-800/60 flex items-center space-x-1.5 transition-colors"
+              className="px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#f03b2a]/15 hover:bg-[#f03b2a]/25 text-[#f03b2a] border border-[#f03b2a]/40 flex items-center space-x-1.5 transition-colors"
             >
               <CameraOff className="w-3.5 h-3.5" />
               <span>Stop Camera</span>
@@ -456,7 +456,7 @@ export const CameraFeed: React.FC<CameraFeedProps> = ({
           ) : (
             <button
               onClick={startCamera}
-              className="px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white flex items-center space-x-1.5 transition-colors shadow-sm"
+              className="rv-btn-primary px-3.5 py-1.5 rounded-full text-xs font-medium flex items-center space-x-1.5"
             >
               <Camera className="w-3.5 h-3.5" />
               <span>Start Camera</span>
@@ -469,10 +469,10 @@ export const CameraFeed: React.FC<CameraFeedProps> = ({
               clearOverlay();
               setIsMockStreaming(!isMockStreaming);
             }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors flex items-center space-x-1.5 ${
+            className={`px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors flex items-center space-x-1.5 ${
               isMockStreaming
-                ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'
+                ? 'bg-[#9312ff]/25 text-[#d8b4fe] border-[#9312ff]/50'
+                : 'bg-white/[0.04] hover:bg-white/[0.08] text-[#8b8988] hover:text-[#f7f7f8] border-white/10'
             }`}
           >
             <Video className="w-3.5 h-3.5" />
@@ -482,7 +482,7 @@ export const CameraFeed: React.FC<CameraFeedProps> = ({
       </div>
 
       {/* Video Viewport with Overlay */}
-      <div className="relative w-full aspect-[4/3] bg-slate-950 flex items-center justify-center overflow-hidden">
+      <div className="relative w-full aspect-[4/3] bg-black flex items-center justify-center overflow-hidden">
         {/* HTML5 Video element */}
         <video
           ref={videoRef}
@@ -505,17 +505,17 @@ export const CameraFeed: React.FC<CameraFeedProps> = ({
         {/* Offline / Idle State */}
         {!isCameraActive && !isMockStreaming && (
           <div className="text-center p-6 max-w-sm z-0">
-            <div className="w-16 h-16 rounded-2xl bg-slate-800/80 text-slate-400 flex items-center justify-center mx-auto mb-4 border border-slate-700/60 shadow-inner">
+            <div className="w-16 h-16 rounded-2xl bg-[#9312ff]/15 text-[#c77dff] flex items-center justify-center mx-auto mb-4 border border-[#9312ff]/35 shadow-inner">
               <Camera className="w-8 h-8" />
             </div>
-            <h3 className="text-base font-semibold text-slate-200 mb-1">Camera Feed Inactive</h3>
-            <p className="text-xs text-slate-400 mb-5 leading-relaxed">
+            <h3 className="text-base font-semibold text-[#f7f7f8] mb-1">Camera Feed Inactive</h3>
+            <p className="text-xs text-[#8b8988] mb-5 leading-relaxed">
               Start the camera or toggle simulation mode to recognize products placed in front of the scanner.
             </p>
-            <div className="flex justify-center gap-2">
+            <div className="flex justify-center gap-2.5">
               <button
                 onClick={startCamera}
-                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-medium shadow-md shadow-indigo-600/20 transition-colors"
+                className="rv-btn-primary px-4 py-2 rounded-full text-xs font-medium"
               >
                 Turn On Camera
               </button>
@@ -524,7 +524,7 @@ export const CameraFeed: React.FC<CameraFeedProps> = ({
                   clearOverlay();
                   setIsMockStreaming(true);
                 }}
-                className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-medium border border-slate-700 transition-colors"
+                className="rv-btn-secondary px-4 py-2 rounded-full text-xs font-medium"
               >
                 Simulate Demo
               </button>
@@ -584,19 +584,19 @@ export const CameraFeed: React.FC<CameraFeedProps> = ({
       </div>
 
       {/* Helper footer */}
-      <div className="p-3 bg-slate-950 text-slate-400 text-[11px] border-t border-slate-800/80 flex items-center justify-between">
+      <div className="p-3 bg-black/50 text-[#8b8988] text-[11px] border-t border-white/[0.07] flex items-center justify-between">
         <span>Framerate: ~3 FPS with temporal smoothing</span>
-        <span className="font-mono text-emerald-400">
+        <span className="font-mono text-[#45b558]">
           {detectorError ? (
-            <span className="text-rose-400">Detector Error</span>
+            <span className="text-[#f03b2a]">Detector Error</span>
           ) : DETECTOR_RUNNER === 'browser' ? (
             browserModelStatus === 'ready' && browserProvider ? (
               `YOLO11 V2 Browser (${browserProvider.toUpperCase()})`
             ) : (
-              <span className="text-sky-400">Loading Browser ONNX Model...</span>
+              <span className="text-[#c77dff]">Loading Browser ONNX Model...</span>
             )
           ) : isMockStreaming || detectorMode === 'mock' ? (
-            <span className="text-amber-400">Mock / Synthetic Stream</span>
+            <span className="text-[#c77dff]">Mock / Synthetic Stream</span>
           ) : (
             'YOLO11 V2 Real-time Inference'
           )}

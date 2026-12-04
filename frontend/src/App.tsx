@@ -1,8 +1,10 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider, useAuth } from './context/AuthContext';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { Navbar } from './components/Navbar';
+import { RoyalVioletBackdrop } from './components/RoyalVioletSky';
+import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { CashierPage } from './pages/CashierPage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
@@ -11,34 +13,28 @@ import { AdminCorrectionsPage } from './pages/AdminCorrectionsPage';
 import { GuideHubPage } from './pages/GuideHubPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
-const RootRedirect: React.FC = () => {
-  const { user, token } = useAuth();
-  if (!token || !user) {
-    return <Navigate to="/login" replace />;
-  }
-  if (user.role === 'ADMIN') {
-    return <Navigate to="/admin/dashboard" replace />;
-  }
-  return <Navigate to="/cashier" replace />;
-};
+const AuthenticatedShell: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <div className="relative min-h-screen bg-black text-[#f7f7f8] flex flex-col overflow-x-hidden">
+    <RoyalVioletBackdrop subtleRim={true} />
+    <Navbar />
+    <main className="relative z-10 flex-1">{children}</main>
+  </div>
+);
 
 export const AppContent: React.FC = () => {
   return (
     <Routes>
+      <Route path="/" element={<HomePage />} />
       <Route path="/login" element={<LoginPage />} />
-      <Route path="/" element={<RootRedirect />} />
 
       {/* Cashier Station (Accessible to Cashier and Admin) */}
       <Route
         path="/cashier"
         element={
           <ProtectedRoute allowedRoles={['ADMIN', 'CASHIER']}>
-            <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-              <Navbar />
-              <main className="flex-1">
-                <CashierPage />
-              </main>
-            </div>
+            <AuthenticatedShell>
+              <CashierPage />
+            </AuthenticatedShell>
           </ProtectedRoute>
         }
       />
@@ -48,12 +44,9 @@ export const AppContent: React.FC = () => {
         path="/admin/dashboard"
         element={
           <ProtectedRoute allowedRoles={['ADMIN']}>
-            <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-              <Navbar />
-              <main className="flex-1">
-                <AdminDashboardPage />
-              </main>
-            </div>
+            <AuthenticatedShell>
+              <AdminDashboardPage />
+            </AuthenticatedShell>
           </ProtectedRoute>
         }
       />
@@ -63,12 +56,9 @@ export const AppContent: React.FC = () => {
         path="/admin/products"
         element={
           <ProtectedRoute allowedRoles={['ADMIN']}>
-            <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-              <Navbar />
-              <main className="flex-1">
-                <AdminProductsPage />
-              </main>
-            </div>
+            <AuthenticatedShell>
+              <AdminProductsPage />
+            </AuthenticatedShell>
           </ProtectedRoute>
         }
       />
@@ -78,12 +68,9 @@ export const AppContent: React.FC = () => {
         path="/admin/corrections"
         element={
           <ProtectedRoute allowedRoles={['ADMIN']}>
-            <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-              <Navbar />
-              <main className="flex-1">
-                <AdminCorrectionsPage />
-              </main>
-            </div>
+            <AuthenticatedShell>
+              <AdminCorrectionsPage />
+            </AuthenticatedShell>
           </ProtectedRoute>
         }
       />
@@ -93,12 +80,9 @@ export const AppContent: React.FC = () => {
         path="/guide"
         element={
           <ProtectedRoute allowedRoles={['ADMIN', 'CASHIER']}>
-            <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-              <Navbar />
-              <main className="flex-1">
-                <GuideHubPage />
-              </main>
-            </div>
+            <AuthenticatedShell>
+              <GuideHubPage />
+            </AuthenticatedShell>
           </ProtectedRoute>
         }
       />

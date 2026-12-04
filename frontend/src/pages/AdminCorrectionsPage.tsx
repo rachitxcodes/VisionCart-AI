@@ -145,10 +145,10 @@ export const AdminCorrectionsPage: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex items-center space-x-2">
-            <ShieldCheck className="w-6 h-6 text-indigo-400" />
-            <h1 className="text-2xl font-bold tracking-tight text-white">Detection Corrections</h1>
+            <ShieldCheck className="w-6 h-6 text-[#c77dff]" />
+            <h1 className="rv-display-font text-2xl sm:text-3xl font-bold tracking-tight text-[#f7f7f8]">Detection Corrections</h1>
           </div>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-[#8b8988] mt-1">
             Review cashier corrections, inspect model confusion patterns, and export annotated datasets for YOLO retraining.
           </p>
         </div>
@@ -158,7 +158,7 @@ export const AdminCorrectionsPage: React.FC = () => {
           <button
             onClick={() => loadData()}
             disabled={isLoading}
-            className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors"
+            className="p-2 rounded-full bg-[#0e0a18] hover:bg-[#191229] text-[#8b8988] hover:text-[#f7f7f8] border border-white/10 transition-colors"
             title="Refresh corrections"
           >
             <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
@@ -166,7 +166,7 @@ export const AdminCorrectionsPage: React.FC = () => {
           <button
             onClick={handleExport}
             disabled={isExporting || totalCount === 0}
-            className="px-4 py-2 rounded-xl font-bold text-xs bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 text-white disabled:text-slate-500 flex items-center space-x-2 shadow-lg shadow-emerald-600/20 disabled:shadow-none transition-all"
+            className="rv-btn-primary px-5 py-2 rounded-full font-semibold text-xs disabled:opacity-40 flex items-center space-x-2"
           >
             <Download className="w-4 h-4" />
             <span>{isExporting ? 'Generating ZIP...' : 'Export YOLO Dataset (.zip)'}</span>
@@ -176,48 +176,48 @@ export const AdminCorrectionsPage: React.FC = () => {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-4 shadow-xl">
-          <div className="flex items-center justify-between text-xs text-slate-400 font-medium">
+        <div className="rv-glass rounded-[14px] p-4">
+          <div className="flex items-center justify-between text-xs text-[#8b8988] font-medium">
             <span>Total Corrections</span>
-            <ShieldCheck className="w-4 h-4 text-indigo-400" />
+            <ShieldCheck className="w-4 h-4 text-[#c77dff]" />
           </div>
-          <p className="text-2xl font-extrabold text-white mt-2">
+          <p className="text-2xl font-bold text-[#f7f7f8] mt-2">
             {stats ? stats.total : '—'}
           </p>
-          <p className="text-[11px] text-slate-500 mt-1">All logged cashier interventions</p>
+          <p className="text-[11px] text-[#8b8988] mt-1">All logged cashier interventions</p>
         </div>
 
-        <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-4 shadow-xl">
-          <div className="flex items-center justify-between text-xs text-slate-400 font-medium">
+        <div className="rv-glass rounded-[14px] p-4">
+          <div className="flex items-center justify-between text-xs text-[#8b8988] font-medium">
             <span>Wrong Items Swapped</span>
-            <AlertCircle className="w-4 h-4 text-amber-400" />
+            <AlertCircle className="w-4 h-4 text-[#c77dff]" />
           </div>
-          <p className="text-2xl font-extrabold text-amber-400 mt-2">
+          <p className="text-2xl font-bold text-[#c77dff] mt-2">
             {stats ? stats.by_type.wrong_item : '—'}
           </p>
-          <p className="text-[11px] text-slate-500 mt-1">Model misclassified a known item</p>
+          <p className="text-[11px] text-[#8b8988] mt-1">Model misclassified a known item</p>
         </div>
 
-        <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-4 shadow-xl">
-          <div className="flex items-center justify-between text-xs text-slate-400 font-medium">
+        <div className="rv-glass rounded-[14px] p-4">
+          <div className="flex items-center justify-between text-xs text-[#8b8988] font-medium">
             <span>Unknown Items Added</span>
-            <HelpCircle className="w-4 h-4 text-sky-400" />
+            <HelpCircle className="w-4 h-4 text-[#45b558]" />
           </div>
-          <p className="text-2xl font-extrabold text-sky-400 mt-2">
+          <p className="text-2xl font-bold text-[#45b558] mt-2">
             {stats ? stats.by_type.unknown_item : '—'}
           </p>
-          <p className="text-[11px] text-slate-500 mt-1">New or unmapped objects detected</p>
+          <p className="text-[11px] text-[#8b8988] mt-1">New or unmapped objects detected</p>
         </div>
 
-        <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-4 shadow-xl">
-          <div className="flex items-center justify-between text-xs text-slate-400 font-medium">
+        <div className="rv-glass rounded-[14px] p-4">
+          <div className="flex items-center justify-between text-xs text-[#8b8988] font-medium">
             <span>False Positives</span>
-            <XCircle className="w-4 h-4 text-rose-400" />
+            <XCircle className="w-4 h-4 text-[#f03b2a]" />
           </div>
-          <p className="text-2xl font-extrabold text-rose-400 mt-2">
+          <p className="text-2xl font-bold text-[#f03b2a] mt-2">
             {stats ? stats.by_type.false_positive : '—'}
           </p>
-          <p className="text-[11px] text-slate-500 mt-1">Non-product objects dismissed</p>
+          <p className="text-[11px] text-[#8b8988] mt-1">Non-product objects dismissed</p>
         </div>
       </div>
 
@@ -248,7 +248,7 @@ export const AdminCorrectionsPage: React.FC = () => {
       )}
 
       {/* Filter Toolbar */}
-      <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3 shadow-xl">
+      <div className="rv-glass rounded-[14px] p-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center space-x-2">
           {['all', 'wrong_item', 'unknown_item', 'false_positive'].map((t) => (
             <button
@@ -257,10 +257,10 @@ export const AdminCorrectionsPage: React.FC = () => {
                 setTypeFilter(t);
                 setPage(0);
               }}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors ${
                 typeFilter === t
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-slate-800/80 text-slate-300 hover:text-white hover:bg-slate-800'
+                  ? 'rv-btn-primary text-white'
+                  : 'bg-white/[0.04] text-[#8b8988] hover:text-[#f7f7f8] hover:bg-white/[0.08]'
               }`}
             >
               {t === 'all'
@@ -276,7 +276,7 @@ export const AdminCorrectionsPage: React.FC = () => {
 
         {/* Search */}
         <div className="relative">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-[#8b8988] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={labelSearch}
@@ -285,13 +285,13 @@ export const AdminCorrectionsPage: React.FC = () => {
               setPage(0);
             }}
             placeholder="Search by label..."
-            className="pl-8 pr-3 py-1.5 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-400 focus:outline-none focus:border-indigo-500"
+            className="pl-8 pr-3 py-1.5 bg-black/60 border border-white/15 rounded-xl text-xs text-[#f7f7f8] placeholder-[#8b8988] focus:outline-none focus:border-[#9312ff]"
           />
         </div>
       </div>
 
       {/* Corrections Table */}
-      <div className="bg-slate-900/60 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+      <div className="rv-glass rv-top-glow-line rounded-[14px] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>

@@ -95,18 +95,18 @@ export const CartPanel: React.FC<CartPanelProps> = ({
   };
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-2xl flex flex-col h-full shadow-xl overflow-hidden">
+    <div className="rv-glass rv-top-glow-line rounded-[14px] flex flex-col h-full overflow-hidden">
       {/* Header */}
-      <div className="p-4 bg-slate-950/60 border-b border-slate-800 flex items-center justify-between">
+      <div className="p-4 bg-black/40 border-b border-white/[0.07] flex items-center justify-between">
         <div className="flex items-center space-x-2">
-          <div className="w-8 h-8 rounded-lg bg-indigo-600/20 text-indigo-400 flex items-center justify-center border border-indigo-500/30">
+          <div className="w-8 h-8 rounded-lg bg-[#9312ff]/20 text-[#c77dff] flex items-center justify-center border border-[#9312ff]/35">
             <ShoppingBag className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="font-semibold text-sm text-white flex items-center gap-1.5">
+            <h2 className="font-semibold text-sm text-[#f7f7f8] flex items-center gap-1.5">
               <span>Customer Cart</span>
               {cart.total_items_count > 0 && (
-                <span className="bg-indigo-500/20 text-indigo-300 text-[10px] px-2 py-0.5 rounded-full font-bold border border-indigo-500/30">
+                <span className="bg-[#9312ff]/25 text-[#d8b4fe] text-[10px] px-2 py-0.5 rounded-full font-semibold border border-[#9312ff]/40">
                   {cart.total_items_count} units
                 </span>
               )}
@@ -117,7 +117,7 @@ export const CartPanel: React.FC<CartPanelProps> = ({
         <div className="flex items-center space-x-2">
           <Link
             to="/guide#guide-4"
-            className="text-slate-400 hover:text-indigo-400 p-1 rounded-lg hover:bg-slate-800 transition-colors"
+            className="text-[#8b8988] hover:text-[#c77dff] p-1.5 rounded-full hover:bg-white/[0.06] transition-colors"
             title="Cart Help Guide"
           >
             <HelpCircle className="w-4 h-4" />
@@ -126,7 +126,7 @@ export const CartPanel: React.FC<CartPanelProps> = ({
             <button
               onClick={onClearCart}
               disabled={isCheckingOut}
-              className="text-xs text-slate-400 hover:text-rose-400 flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-slate-800/60 hover:bg-rose-950/40 border border-slate-700/60 transition-colors disabled:opacity-50"
+              className="text-xs text-[#8b8988] hover:text-[#f03b2a] flex items-center space-x-1 px-2.5 py-1 rounded-full bg-white/[0.04] hover:bg-[#f03b2a]/10 border border-white/10 transition-colors disabled:opacity-50"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Clear Cart</span>
@@ -136,7 +136,7 @@ export const CartPanel: React.FC<CartPanelProps> = ({
       </div>
 
       {/* Manual Product Add Bar */}
-      <div className="p-3 bg-slate-950/40 border-b border-slate-800 flex items-center gap-2">
+      <div className="p-3 bg-black/30 border-b border-white/[0.07] flex items-center gap-2">
         <select
           value={selectedProductId}
           onChange={(e) => {
@@ -144,7 +144,7 @@ export const CartPanel: React.FC<CartPanelProps> = ({
             setStockWarning(null);
           }}
           disabled={isLoadingCatalog || isCheckingOut}
-          className="flex-1 bg-slate-800/80 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500"
+          className="flex-1 bg-[#120d1d] border border-white/15 rounded-xl px-3 py-1.5 text-xs text-[#f7f7f8] focus:outline-none focus:border-[#9312ff]"
         >
           <option value="">+ Add manual item from catalog...</option>
           {catalog.map((prod) => (
@@ -156,7 +156,7 @@ export const CartPanel: React.FC<CartPanelProps> = ({
         <button
           onClick={handleManualAdd}
           disabled={!selectedProductId || isCheckingOut}
-          className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 text-white disabled:text-slate-500 rounded-xl text-xs font-semibold flex items-center space-x-1 transition-colors"
+          className="rv-btn-primary px-3.5 py-1.5 disabled:opacity-40 rounded-full text-xs font-semibold flex items-center space-x-1"
         >
           <Plus className="w-3.5 h-3.5" />
           <span>Add</span>
@@ -284,29 +284,29 @@ export const CartPanel: React.FC<CartPanelProps> = ({
       )}
 
       {/* GST Calculation & Summary Box */}
-      <div className="p-4 bg-slate-950 border-t border-slate-800 space-y-2">
-        <div className="flex justify-between text-xs text-slate-400">
+      <div className="p-4 bg-black/55 border-t border-white/[0.08] space-y-2">
+        <div className="flex justify-between text-xs text-[#8b8988]">
           <span>Taxable Value (Subtotal)</span>
           <span>{formatRupees(cart.subtotal_paise)}</span>
         </div>
-        <div className="flex justify-between text-xs text-slate-400">
+        <div className="flex justify-between text-xs text-[#8b8988]">
           <span>CGST (Central Tax)</span>
           <span>{formatRupees(cart.cgst_total_paise ?? cart.cgst_paise ?? 0)}</span>
         </div>
-        <div className="flex justify-between text-xs text-slate-400">
+        <div className="flex justify-between text-xs text-[#8b8988]">
           <span>SGST (State Tax)</span>
           <span>{formatRupees(cart.sgst_total_paise ?? cart.sgst_paise ?? 0)}</span>
         </div>
         {cart.rounding_paise !== 0 && (
-          <div className="flex justify-between text-xs text-slate-400">
+          <div className="flex justify-between text-xs text-[#8b8988]">
             <span>Rounding</span>
             <span>{formatRupees(cart.rounding_paise)}</span>
           </div>
         )}
 
-        <div className="border-t border-slate-800 pt-2 flex justify-between items-baseline">
-          <span className="text-sm font-bold text-white">Grand Total</span>
-          <span className="text-xl font-extrabold text-emerald-400">
+        <div className="border-t border-white/[0.08] pt-2 flex justify-between items-baseline">
+          <span className="text-sm font-semibold text-[#f7f7f8]">Grand Total</span>
+          <span className="text-xl font-bold text-[#45b558]">
             {formatRupees(cart.grand_total_paise ?? cart.total_paise ?? 0)}
           </span>
         </div>
@@ -315,7 +315,7 @@ export const CartPanel: React.FC<CartPanelProps> = ({
         <button
           onClick={onCheckout}
           disabled={cart.items.length === 0 || isCheckingOut}
-          className="w-full mt-3 py-3 px-4 rounded-xl font-bold text-sm bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 disabled:from-slate-800 disabled:to-slate-800 text-white disabled:text-slate-500 flex items-center justify-center space-x-2 shadow-lg shadow-emerald-600/20 disabled:shadow-none transition-all hover:scale-[1.01]"
+          className="rv-btn-primary w-full mt-3 py-3 px-4 rounded-full font-semibold text-sm disabled:opacity-40 flex items-center justify-center space-x-2"
         >
           {isCheckingOut ? (
             <>

@@ -195,16 +195,16 @@ export const AdminProductsPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center space-x-2">
-            <h1 className="text-2xl font-bold tracking-tight text-white">Product Catalog & Inventory</h1>
+            <h1 className="rv-display-font text-2xl sm:text-3xl font-bold tracking-tight text-[#f7f7f8]">Product Catalog & Inventory</h1>
             <Link
               to="/guide#guide-6"
               title="View Product & Inventory Guide"
-              className="p-1 rounded-lg text-slate-400 hover:text-indigo-400 hover:bg-slate-800 transition-colors"
+              className="p-1.5 rounded-full text-[#8b8988] hover:text-[#c77dff] hover:bg-white/[0.06] transition-colors"
             >
               <HelpCircle className="w-5 h-5" />
             </Link>
           </div>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-[#8b8988] mt-1">
             Manage SKUs, prices, GST tax rates, inventory levels, and YOLO detector class mappings
           </p>
         </div>
@@ -224,7 +224,7 @@ export const AdminProductsPage: React.FC = () => {
             setFormError(null);
             setIsAddModalOpen(true);
           }}
-          className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold flex items-center space-x-2 shadow-lg shadow-indigo-600/20 transition-all hover:scale-[1.02] w-fit"
+          className="rv-btn-primary px-5 py-2.5 rounded-full text-xs font-semibold flex items-center space-x-2 w-fit"
         >
           <Plus className="w-4 h-4" />
           <span>Add New Product</span>
@@ -232,10 +232,10 @@ export const AdminProductsPage: React.FC = () => {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-lg">
+      <div className="rv-glass rounded-[14px] p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
         {/* Search Input */}
         <form onSubmit={handleSearch} className="w-full sm:w-80 relative">
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#8b8988]">
             <Search className="w-4 h-4" />
           </div>
           <input
@@ -243,7 +243,7 @@ export const AdminProductsPage: React.FC = () => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by name or SKU..."
-            className="w-full bg-slate-950 border border-slate-700 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+            className="w-full bg-black/60 border border-white/15 rounded-xl pl-9 pr-3 py-2 text-xs text-[#f7f7f8] placeholder-[#8b8988] focus:outline-none focus:border-[#9312ff]"
           />
         </form>
 
@@ -253,10 +253,10 @@ export const AdminProductsPage: React.FC = () => {
             <button
               key={cat}
               onClick={() => setSelectedCategory(cat === 'All' ? '' : cat)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-colors ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${
                 (selectedCategory === '' && cat === 'All') || selectedCategory === cat
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'bg-slate-800/80 text-slate-400 hover:text-white hover:bg-slate-800'
+                  ? 'rv-btn-primary text-white'
+                  : 'bg-white/[0.04] text-[#8b8988] hover:text-[#f7f7f8] hover:bg-white/[0.08]'
               }`}
             >
               {cat}
@@ -266,7 +266,7 @@ export const AdminProductsPage: React.FC = () => {
       </div>
 
       {/* Products Table */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+      <div className="rv-glass rv-top-glow-line rounded-[14px] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-950/80 text-slate-400 uppercase font-mono text-[10px] border-b border-slate-800">
@@ -526,7 +526,7 @@ export const AdminProductsPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold disabled:opacity-50"
+                  className="rv-btn-primary px-5 py-2 rounded-full text-xs font-semibold disabled:opacity-50"
                 >
                   {isSubmitting ? 'Saving...' : 'Save Product'}
                 </button>
@@ -622,7 +622,7 @@ export const AdminProductsPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold disabled:opacity-50"
+                  className="rv-btn-primary px-5 py-2 rounded-full text-xs font-semibold disabled:opacity-50"
                 >
                   {isSubmitting ? 'Applying...' : 'Apply Stock Change'}
                 </button>

@@ -359,10 +359,10 @@ export const CashierPage: React.FC = () => {
       {/* Page Title */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">Cashier Checkout Station</h1>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <h1 className="rv-display-font text-2xl sm:text-3xl font-bold tracking-tight text-[#f7f7f8]">Cashier Checkout Station</h1>
+          <p className="text-xs text-[#8b8988] mt-1">
             Real-time automated object recognition POS • Session:{' '}
-            <span className="font-mono text-indigo-400">{sessionId}</span>
+            <span className="font-mono text-[#c77dff]">{sessionId}</span>
           </p>
         </div>
       </div>
@@ -386,9 +386,9 @@ export const CashierPage: React.FC = () => {
           />
 
           {/* Quick Shortcuts / Operator Guide */}
-          <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-4 text-xs text-slate-400">
-            <h4 className="font-semibold text-slate-300 mb-1">POS Operator Guide:</h4>
-            <ul className="list-disc list-inside space-y-1 text-[11px] text-slate-400">
+          <div className="rv-glass rounded-[14px] p-4 text-xs text-[#8b8988]">
+            <h4 className="font-semibold text-[#f7f7f8] mb-1.5">POS Operator Guide:</h4>
+            <ul className="list-disc list-inside space-y-1 text-[11px] text-[#8b8988]">
               <li>Place items in the camera view to automatically identify and add them to the cart.</li>
               <li>Items stay in the cart automatically — they are never removed when leaving camera view.</li>
               <li>If an item is uncertain, it appears in the "Needs a look" tray above for instant confirmation.</li>
@@ -426,27 +426,27 @@ export const CashierPage: React.FC = () => {
 
       {/* Gentle Checkout Warning Modal */}
       {isGentleCheckoutOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl">
-            <div className="w-12 h-12 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center mb-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
+          <div className="rv-glass rv-top-glow-line rounded-[14px] w-full max-w-md p-6">
+            <div className="w-12 h-12 rounded-xl bg-[#9312ff]/15 text-[#c77dff] border border-[#9312ff]/35 flex items-center justify-center mb-4">
               <AlertCircle className="w-6 h-6" />
             </div>
-            <h3 className="text-base font-bold text-white">Review items still pending</h3>
-            <p className="text-xs text-slate-300 mt-2 leading-relaxed">
+            <h3 className="text-base font-bold text-[#f7f7f8]">Review items still pending</h3>
+            <p className="text-xs text-[#8b8988] mt-2 leading-relaxed">
               There {cart.review_candidates?.length === 1 ? 'is 1 item' : `are ${cart.review_candidates?.length} items`} in
-              the <span className="font-semibold text-amber-300">"Needs a look"</span> tray that has not been confirmed or dismissed.
+              the <span className="font-semibold text-[#c77dff]">"Needs a look"</span> tray that has not been confirmed or dismissed.
               You can proceed to payment now or review them first.
             </p>
             <div className="mt-6 flex items-center justify-end space-x-3">
               <button
                 onClick={() => setIsGentleCheckoutOpen(false)}
-                className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold transition-colors"
+                className="rv-btn-secondary px-4 py-2 rounded-full text-xs font-semibold"
               >
                 Review items first
               </button>
               <button
                 onClick={executeCheckout}
-                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition-colors shadow-lg shadow-emerald-600/20"
+                className="rv-btn-primary px-5 py-2 rounded-full text-xs font-semibold"
               >
                 Proceed to payment
               </button>
