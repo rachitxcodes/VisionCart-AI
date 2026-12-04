@@ -6,9 +6,6 @@ export const GLOW_VIDEO_URL =
 export const DASHBOARD_TOP_GLOW_URL =
   'https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/e0e14572-12e1-4c08-b471-a21521844945.png';
 
-/**
- * Deterministic PRNG so the starfield never flickers or moves between renders.
- */
 function mulberry32(seed: number) {
   let a = seed;
   return function () {
@@ -45,19 +42,18 @@ export const StarfieldCanvas: React.FC<{ className?: string }> = ({ className = 
       ctx.fillRect(0, 0, vw, vh);
 
       const rand = mulberry32(20261204);
-      const count = Math.min(360, Math.max(140, Math.floor((vw * vh) / 5200)));
+      const count = Math.min(340, Math.max(120, Math.floor((vw * vh) / 5600)));
 
       for (let i = 0; i < count; i++) {
         const x = rand() * vw;
         const y = rand() * vh;
-        const r = 0.45 + Math.pow(rand(), 2.2) * 1.35;
-        const alpha = 0.16 + rand() * 0.68;
+        const r = 0.4 + Math.pow(rand(), 2.4) * 1.2;
+        const alpha = 0.14 + rand() * 0.56;
         const tint = rand();
-        if (tint > 0.88) {
-          ctx.fillStyle = `rgba(216, 180, 254, ${alpha.toFixed(2)})`;
-        } else {
-          ctx.fillStyle = `rgba(247, 247, 248, ${alpha.toFixed(2)})`;
-        }
+        ctx.fillStyle =
+          tint > 0.88
+            ? `rgba(216, 180, 254, ${alpha.toFixed(2)})`
+            : `rgba(247, 247, 248, ${alpha.toFixed(2)})`;
         ctx.beginPath();
         ctx.arc(x, y, r, 0, Math.PI * 2);
         ctx.fill();
@@ -79,15 +75,14 @@ export const StarfieldCanvas: React.FC<{ className?: string }> = ({ className = 
 };
 
 /**
- * Fallback arching violet/magenta planet rim rendered with a smooth radial/polar color LUT.
- * Displays immediately before video loads, on mobile/portrait, and for reduced motion.
+ * Fallback arching violet/magenta planet rim rendered with a smooth polar/radial LUT.
+ * Fades out cleanly when desktop glow video becomes active so there is never a double arc.
  */
 export const PlanetRimCanvas: React.FC<{
-  width?: number;
-  height?: number;
+  visible?: boolean;
   className?: string;
   style?: React.CSSProperties;
-}> = ({ width, height, className = '', style }) => {
+}> = ({ visible = true, className = '', style }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -97,12 +92,11 @@ export const PlanetRimCanvas: React.FC<{
     if (!ctx) return;
 
     const renderRim = () => {
-      const targetW = width || canvas.clientWidth || window.innerWidth;
-      const targetH = height || canvas.clientHeight || 420;
+      const targetW = canvas.clientWidth || window.innerWidth;
+      const targetH = canvas.clientHeight || 420;
       if (targetW <= 0 || targetH <= 0) return;
 
-      // Render into a half-res offscreen buffer with a polar/radial LUT for smooth banding-free glow
-      const rw = Math.max(160, Math.min(840, Math.round(targetW * 0.5)));
+      const rw = Math.max(180, Math.min(900, Math.round(targetW * 0.5)));
       const rh = Math.max(100, Math.min(420, Math.round(targetH * 0.5)));
       canvas.width = rw;
       canvas.height = rh;
@@ -110,13 +104,11 @@ export const PlanetRimCanvas: React.FC<{
       const img = ctx.createImageData(rw, rh);
       const data = img.data;
 
-      // Planet geometry: massive horizon arc centered below viewport
       const cx = rw * 0.5;
-      const radius = rw * 1.12;
-      const horizonY = rh * 0.48;
+      const radius = rw * 1.25;
+      const horizonY = rh * 0.54;
       const cy = horizonY + radius;
 
-      // Precompute radial LUT (-1.0 inside planet ... 0 at rim ... +1.0 outer corona)
       const lutSize = 512;
       const lutR = new Uint8Array(lutSize);
       const lutG = new Uint8Array(lutSize);
@@ -124,7 +116,6 @@ export const PlanetRimCanvas: React.FC<{
       const lutA = new Uint8Array(lutSize);
 
       for (let i = 0; i < lutSize; i++) {
-        // Map i in [0..511] to signed radial offset u in [-0.35 .. +0.65]
         const u = -0.35 + (i / (lutSize - 1)) * 1.0;
         let rCol = 0;
         let gCol = 0;
@@ -132,23 +123,21 @@ export const PlanetRimCanvas: React.FC<{
         let alpha = 0;
 
         if (u < 0) {
-          // Inside planet body: sharp rim dropoff into deep violet shadow
-          const inside = Math.exp(u * 26);
-          const rimCore = Math.exp(u * 75);
+          const inside = Math.exp(u * 28);
+          const rimCore = Math.exp(u * 78);
           rCol = Math.round(145 * inside + 75 * rimCore);
           gCol = Math.round(28 * inside + 70 * rimCore);
           bCol = Math.round(245 * inside + 10 * rimCore);
-          alpha = Math.round(Math.min(255, 220 * inside));
+          alpha = Math.round(Math.min(255, 210 * inside));
         } else {
-          // Outer atmosphere corona: intense magenta-violet rim fading outward
-          const tightRim = Math.exp(-u * 48);
-          const midGlow = Math.exp(-u * 10.5);
-          const outerHalo = Math.exp(-u * 4.2);
+          const tightRim = Math.exp(-u * 50);
+          const midGlow = Math.exp(-u * 11);
+          const outerHalo = Math.exp(-u * 4.5);
 
           rCol = Math.min(255, Math.round(235 * tightRim + 165 * midGlow + 78 * outerHalo));
           gCol = Math.min(255, Math.round(115 * tightRim + 28 * midGlow + 12 * outerHalo));
           bCol = Math.min(255, Math.round(255 * tightRim + 255 * midGlow + 165 * outerHalo));
-          alpha = Math.min(255, Math.round(250 * tightRim + 185 * midGlow + 95 * outerHalo));
+          alpha = Math.min(255, Math.round(245 * tightRim + 180 * midGlow + 90 * outerHalo));
         }
 
         lutR[i] = rCol;
@@ -159,17 +148,15 @@ export const PlanetRimCanvas: React.FC<{
 
       for (let py = 0; py < rh; py++) {
         const dy = py - cy;
-        // Fade cleanly near top/bottom edges so there is never a hard seam
         const topEdgeFade = Math.min(1, py / (rh * 0.14));
-        const bottomEdgeFade = Math.min(1, Math.max(0, (rh - py) / (rh * 0.22)));
+        const bottomEdgeFade = Math.min(1, Math.max(0, (rh - py) / (rh * 0.24)));
         const vFade = topEdgeFade * bottomEdgeFade;
 
         for (let px = 0; px < rw; px++) {
           const dx = px - cx;
           const dist = Math.sqrt(dx * dx + dy * dy);
-          // Polar angular falloff so the sides taper smoothly to zero before horizontal edges
-          const angle = Math.atan2(dx, -dy); // 0 at crest, +/- at sides
-          const polarFade = Math.exp(-(angle * angle) * 4.6);
+          const angle = Math.atan2(dx, -dy);
+          const polarFade = Math.exp(-(angle * angle) * 3.8);
 
           const u = (dist - radius) / (rw * 0.42);
           const lutNorm = (u + 0.35) / 1.0;
@@ -193,29 +180,48 @@ export const PlanetRimCanvas: React.FC<{
     renderRim();
     window.addEventListener('resize', renderRim);
     return () => window.removeEventListener('resize', renderRim);
-  }, [width, height]);
+  }, []);
 
   return (
     <canvas
       ref={canvasRef}
       aria-hidden="true"
       className={`pointer-events-none ${className}`}
-      style={{ mixBlendMode: 'screen', ...style }}
+      style={{
+        mixBlendMode: 'screen',
+        opacity: visible ? 1 : 0,
+        transition: 'opacity 0.6s ease',
+        ...style,
+      }}
     />
   );
 };
 
 /**
- * Desktop-landscape-only glow video layered over the starfield at the top 1672x717 design-px.
- * Fades in over 0.8s once ready to play; omitted on mobile/portrait or reduced-motion.
+ * Full-bleed desktop-landscape glow video with radial edge feathering so zero rectangular seam ever shows.
  */
 export const DesktopGlowVideo: React.FC<{
   enabled: boolean;
+  onReadyChange?: (ready: boolean) => void;
   className?: string;
-}> = ({ enabled, className = '' }) => {
+}> = ({ enabled, onReadyChange, className = '' }) => {
   const [ready, setReady] = useState(false);
 
+  useEffect(() => {
+    if (!enabled) {
+      setReady(false);
+      onReadyChange?.(false);
+    }
+  }, [enabled, onReadyChange]);
+
   if (!enabled) return null;
+
+  const markReady = () => {
+    if (!ready) {
+      setReady(true);
+      onReadyChange?.(true);
+    }
+  };
 
   return (
     <video
@@ -224,28 +230,32 @@ export const DesktopGlowVideo: React.FC<{
       autoPlay
       loop
       playsInline
-      onCanPlay={() => setReady(true)}
-      onPlaying={() => setReady(true)}
+      onCanPlay={markReady}
+      onPlaying={markReady}
       aria-hidden="true"
       className={`pointer-events-none select-none object-cover ${className}`}
       style={{
         mixBlendMode: 'screen',
-        opacity: ready ? 1 : 0,
+        opacity: ready ? 0.92 : 0,
         transition: 'opacity 0.8s ease',
+        maskImage:
+          'linear-gradient(to bottom, rgba(0,0,0,1) 65%, rgba(0,0,0,0) 100%)',
+        WebkitMaskImage:
+          'linear-gradient(to bottom, rgba(0,0,0,1) 65%, rgba(0,0,0,0) 100%)',
       }}
     />
   );
 };
 
 /**
- * Shared dark cosmic backdrop for secondary authenticated routes (/cashier, /admin/*, /guide, /login).
+ * Shared dark cosmic backdrop for secondary authenticated routes.
  */
 export const RoyalVioletBackdrop: React.FC<{ subtleRim?: boolean }> = ({ subtleRim = true }) => {
   return (
     <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
       <StarfieldCanvas />
       {subtleRim && (
-        <PlanetRimCanvas className="absolute top-0 left-1/2 -translate-x-1/2 w-[140vw] max-w-[1672px] h-[340px] opacity-65" />
+        <PlanetRimCanvas className="absolute top-0 left-0 w-full h-[320px] opacity-45" />
       )}
     </div>
   );

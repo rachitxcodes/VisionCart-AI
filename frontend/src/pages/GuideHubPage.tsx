@@ -314,7 +314,7 @@ export const GuideHubPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10 text-[#f7f7f8]">
+    <div className="w-full px-4 sm:px-6 lg:px-8 py-6 space-y-10 text-[#f7f7f8]">
       {/* Header Banner */}
       <div className="text-center space-y-3">
         <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#9312ff]/15 border border-[#9312ff]/35 text-[#d8b4fe] text-xs font-semibold">
