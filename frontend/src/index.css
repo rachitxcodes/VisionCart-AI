@@ -218,3 +218,14 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(160, 32, 255, 0.6);
 }
+
+/* Keep dark theme on browser autofilled inputs */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #0a0710 inset !important;
+  -webkit-text-fill-color: #f7f7f8 !important;
+  caret-color: #f7f7f8 !important;
+  transition: background-color 5000s ease-in-out 0s;
+}

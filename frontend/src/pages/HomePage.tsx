@@ -235,13 +235,31 @@ export const HomePage: React.FC = () => {
         </nav>
 
         <div className="flex items-center space-x-2.5">
-          <Link
-            to={primaryCtaPath}
-            className="hidden sm:inline-flex rv-btn-primary px-5 py-2 rounded-full text-[13px] font-semibold items-center space-x-1.5"
-          >
-            <span>{primaryCtaLabel}</span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
-          </Link>
+          {!token ? (
+            <>
+              <Link
+                to="/login"
+                className="hidden sm:inline-flex rv-btn-secondary px-4 py-2 rounded-full text-[13px] font-medium"
+              >
+                Sign In
+              </Link>
+              <Link
+                to="/login?mode=register"
+                className="hidden sm:inline-flex rv-btn-primary px-5 py-2 rounded-full text-[13px] font-semibold items-center space-x-1.5"
+              >
+                <span>Create Account</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
+            </>
+          ) : (
+            <Link
+              to={primaryCtaPath}
+              className="hidden sm:inline-flex rv-btn-primary px-5 py-2 rounded-full text-[13px] font-semibold items-center space-x-1.5"
+            >
+              <span>{primaryCtaLabel}</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
+          )}
 
           <button
             onClick={() => setMobileMenuOpen((v) => !v)}
@@ -281,15 +299,15 @@ export const HomePage: React.FC = () => {
       )}
 
       {/* Editorial Hero (Full-Width Centered Composition) */}
-      <section className="relative z-20 w-full px-4 sm:px-6 lg:px-8 pt-10 pb-8 md:pt-12 md:pb-10 text-center flex flex-col items-center">
-        <div className="rv-anim-nav inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.1] mb-5">
+      <section className="relative z-20 w-full px-4 sm:px-6 lg:px-8 pt-8 pb-6 md:pt-10 md:pb-8 text-center flex flex-col items-center">
+        <div className="rv-anim-nav inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.1] mb-4">
           <Terminal className="w-3.5 h-3.5 text-[#b76cff]" />
           <span className="font-mono text-[11px] uppercase tracking-wider text-[#d4d2d0]">
-            YOLOv8 Retail Vision · GST Ledger · Inventory Sync
+            18-SKU YOLO11 V2 · ONNX + FastAPI · GST Ledger
           </span>
         </div>
 
-        <h1 className="rv-display-font text-[36px] sm:text-[52px] lg:text-[68px] leading-[1.05] text-[#f7f7f8] max-w-5xl">
+        <h1 className="rv-display-font text-[34px] sm:text-[50px] lg:text-[64px] leading-[1.05] text-[#f7f7f8] max-w-5xl">
           <span className="block rv-anim-line-1">
             Automated Checkout,
           </span>
@@ -298,24 +316,67 @@ export const HomePage: React.FC = () => {
           </span>
         </h1>
 
-        <p className="rv-anim-lede mt-4 max-w-2xl text-[14px] sm:text-[16px] leading-relaxed text-[#8b8988] font-normal">
-          Live camera product recognition, sticky cart stability, GST-split billing, and cashier correction training unified inside one full-screen retail workspace.
+        <p className="rv-anim-lede mt-3.5 max-w-2xl text-[14px] sm:text-[15px] leading-relaxed text-[#8b8988] font-normal">
+          Real-time 18-class product recognition, sticky cart smoothing, atomic GST-split billing, and role-based Admin & Cashier workspaces.
         </p>
 
-        <div className="rv-anim-ctas mt-6 flex flex-wrap items-center justify-center gap-3">
-          <Link
-            to={primaryCtaPath}
-            className="rv-btn-primary px-6 py-2.5 rounded-full text-[13px] sm:text-[14px] font-semibold inline-flex items-center space-x-1.5"
-          >
-            <span>{primaryCtaLabel}</span>
-            <ArrowUpRight className="w-4 h-4" />
-          </Link>
+        <div className="rv-anim-ctas mt-5 flex flex-wrap items-center justify-center gap-3">
+          {!token ? (
+            <>
+              <Link
+                to="/login?mode=register"
+                className="rv-btn-primary px-6 py-2.5 rounded-full text-[13px] sm:text-[14px] font-semibold inline-flex items-center space-x-1.5"
+              >
+                <span>Create Account</span>
+                <ArrowUpRight className="w-4 h-4" />
+              </Link>
+              <Link
+                to="/login"
+                className="rv-btn-secondary px-6 py-2.5 rounded-full text-[13px] sm:text-[14px] font-semibold"
+              >
+                Sign In
+              </Link>
+            </>
+          ) : (
+            <Link
+              to={primaryCtaPath}
+              className="rv-btn-primary px-6 py-2.5 rounded-full text-[13px] sm:text-[14px] font-semibold inline-flex items-center space-x-1.5"
+            >
+              <span>{primaryCtaLabel}</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </Link>
+          )}
           <Link
             to="/guide"
             className="rv-btn-secondary px-6 py-2.5 rounded-full text-[13px] sm:text-[14px] font-semibold"
           >
-            Documentation & Guide
+            Guide & Docs
           </Link>
+        </div>
+
+        {/* Capability Highlights Strip */}
+        <div className="rv-anim-ctas mt-6 grid grid-cols-1 sm:grid-cols-3 gap-2.5 w-full max-w-4xl text-left">
+          <div className="rv-card rounded-xl px-4 py-2.5 flex items-center justify-between">
+            <div>
+              <p className="text-xs font-semibold text-[#f7f7f8]">YOLO11 V2 Vision</p>
+              <p className="text-[11px] text-[#8b8988]">18 Indian retail SKUs</p>
+            </div>
+            <span className="font-mono text-[10px] text-[#b76cff] bg-[#9312ff]/15 px-2 py-0.5 rounded">ONNX / PT</span>
+          </div>
+          <div className="rv-card rounded-xl px-4 py-2.5 flex items-center justify-between">
+            <div>
+              <p className="text-xs font-semibold text-[#f7f7f8]">Atomic GST Billing</p>
+              <p className="text-[11px] text-[#8b8988]">CGST / SGST + PDF receipt</p>
+            </div>
+            <span className="font-mono text-[10px] text-[#45b558] bg-[#45b558]/10 px-2 py-0.5 rounded">ACID</span>
+          </div>
+          <div className="rv-card rounded-xl px-4 py-2.5 flex items-center justify-between">
+            <div>
+              <p className="text-xs font-semibold text-[#f7f7f8]">Role-Based Access</p>
+              <p className="text-[11px] text-[#8b8988]">Admin & Cashier accounts</p>
+            </div>
+            <span className="font-mono text-[10px] text-[#d4d2d0] bg-white/[0.06] px-2 py-0.5 rounded">JWT</span>
+          </div>
         </div>
       </section>
 
