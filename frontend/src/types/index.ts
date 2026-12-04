@@ -63,12 +63,24 @@ export interface BoundingBox {
 }
 
 export interface DetectionItem {
+  class_id: number;
   class_name: string;
   confidence: number;
   box: BoundingBox;
   product_id?: number | null;
+  product_sku?: string | null;
   product_name?: string | null;
   price_paise?: number | null;
+  stock?: number | null;
+}
+
+export interface DetectionResponse {
+  detections: DetectionItem[];
+  frame_width: number;
+  frame_height: number;
+  inference_time_ms: number;
+  detector_mode: string;
+  count: number;
 }
 
 export interface NormalizedBox {

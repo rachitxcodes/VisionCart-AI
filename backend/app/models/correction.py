@@ -1,5 +1,5 @@
 import datetime
-from sqlalchemy import Column, Integer, String, Float, DateTime, ForeignKey, Index
+from sqlalchemy import Column, Integer, String, Float, DateTime, ForeignKey
 from sqlalchemy.orm import relationship
 
 from app.core.database import Base
@@ -39,8 +39,3 @@ class DetectionCorrection(Base):
 
     cashier = relationship("User", foreign_keys=[cashier_user_id])
     corrected_product = relationship("Product", foreign_keys=[corrected_product_id])
-
-    __table_args__ = (
-        Index("ix_detection_corrections_created_at", "created_at"),
-        Index("ix_detection_corrections_corrected_label", "corrected_label"),
-    )

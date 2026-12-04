@@ -17,8 +17,20 @@ from app.services.product_service import ProductService
 router = APIRouter(prefix="/api/detection", tags=["Computer Vision Detection"])
 
 
+def _detection_rate_limit() -> str:
+    return f"{settings.DETECTION_RATE_LIMIT}/minute"
+
+
+def _ensure_backend_detector_enabled() -> None:
+    if settings.DETECTOR_MODE.strip().lower() in ("client", "browser", "disabled"):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Backend inference is disabled (DETECTOR_MODE=client). Use browser detection and /api/cart/sync.",
+        )
+
+
 @router.post("/detect", response_model=DetectionResponse)
-@limiter.limit("120/minute")
+@limiter.limit(_detection_rate_limit)
 async def detect_products_from_file(
     request: Request,
     file: UploadFile = File(...),
@@ -26,6 +38,7 @@ async def detect_products_from_file(
     db: AsyncSession = Depends(get_db),
 ):
     """Detect retail products from an uploaded image file (JPEG/PNG)."""
+    _ensure_backend_detector_enabled()
     try:
         contents = await file.read()
         image = load_image_from_bytes(contents)
@@ -50,8 +63,10 @@ async def detect_products_from_file(
         product = await ProductService.get_product_by_detector_class(db, det.class_name)
         if product:
             det.product_id = product.id
+            det.product_sku = product.sku
             det.product_name = product.name
             det.price_paise = product.price_paise
+            det.stock = product.stock
 
     return DetectionResponse(
         detections=detections,
@@ -63,7 +78,7 @@ async def detect_products_from_file(
 
 
 @router.post("/detect-base64", response_model=DetectionResponse)
-@limiter.limit("240/minute")
+@limiter.limit(_detection_rate_limit)
 async def detect_products_from_base64(
     request: Request,
     payload: Base64FrameRequest,
@@ -71,6 +86,7 @@ async def detect_products_from_base64(
     db: AsyncSession = Depends(get_db),
 ):
     """Detect retail products from a base64 encoded video frame captured from browser webcam."""
+    _ensure_backend_detector_enabled()
     try:
         image = load_image_from_base64(payload.image)
     except Exception as exc:
@@ -94,8 +110,10 @@ async def detect_products_from_base64(
         product = await ProductService.get_product_by_detector_class(db, det.class_name)
         if product:
             det.product_id = product.id
+            det.product_sku = product.sku
             det.product_name = product.name
             det.price_paise = product.price_paise
+            det.stock = product.stock
 
     return DetectionResponse(
         detections=detections,

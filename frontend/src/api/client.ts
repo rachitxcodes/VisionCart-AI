@@ -1,8 +1,11 @@
 import axios from 'axios';
 
+const rawBaseUrl = ((import.meta as any).env?.VITE_BACKEND_URL || '').trim();
+const baseURL = rawBaseUrl.replace(/\/+$/, '');
+
 const api = axios.create({
-  baseURL: (import.meta as any).env?.VITE_BACKEND_URL || '',
-  timeout: 15000,
+  baseURL,
+  timeout: 30000,
   headers: {
     'Content-Type': 'application/json',
   },

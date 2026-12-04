@@ -1,12 +1,12 @@
 # VisionCart AI 🛒⚡
 **Real-Time Computer-Vision Retail Checkout and Inventory Platform**
 
-VisionCart AI replaces traditional manual barcode scanning with automated, real-time computer-vision product recognition. Powered by YOLOv8, FastAPI, and React, VisionCart AI captures video frames from a cashier's webcam, tracks and stabilizes detected items with temporal frame smoothing, maps detections to inventory records, and completes GST-compliant checkouts backed by atomic, deadlock-free inventory synchronization.
+VisionCart AI replaces traditional manual barcode scanning with automated, real-time computer-vision product recognition. Powered by the custom YOLO11 Nano V2 model, FastAPI, and React, VisionCart AI captures video frames from a cashier's webcam, tracks and stabilizes detected items with temporal frame smoothing, maps detections to inventory records, and completes checkouts backed by atomic inventory synchronization.
 
 **Key Features at a Glance:**
 - 🔐 **JWT Auth** with Admin and Cashier roles, route guards, and 403 enforcement
 - 📦 **Product & Inventory CRUD** (Admin): categories, SKUs, stock adjustments with full audit ledger, reorder alerts
-- 🎥 **Live CV Checkout** (Cashier): webcam stream → YOLOv8 inference → bounding-box overlay → auto-cart building
+- 🎥 **Live CV Checkout** (Cashier): webcam stream → YOLO11 V2 inference → bounding-box overlay → auto-cart building
 - 🧾 **GST-Compliant Invoicing**: CGST/SGST split, integer paise precision, unique sequential invoice numbers, PDF download
 - 🔒 **Atomic Inventory Sync**: `SELECT FOR UPDATE` row locks, all-or-nothing rollback, idempotency keys prevent double deductions
 - 📊 **Admin Analytics Dashboard**: daily revenue chart, top products, KPIs, low-stock alerts (Recharts)
@@ -80,7 +80,7 @@ flowchart TD
     subgraph Backend["FastAPI Backend (Port 8000)"]
         Router["API Routers (Auth, Products, Detection, Checkout, Analytics)"]
         AuthSvc["Auth Service (JWT + Bcrypt)"]
-        CVSvc["Detector Service (YOLOv8 / Mock Mode)"]
+        CVSvc["Detector Service (YOLO11 V2 / Mock Mode)"]
         CartSvc["Cart Aggregator & Temporal Smoother"]
         OrderSvc["Checkout & GST Engine"]
         PDFSvc["PDF Generator (ReportLab)"]
@@ -189,9 +189,9 @@ erDiagram
 ---
 
 ## 🔄 End-to-End Checkout Flow
-1. **Live Camera Capture:** The browser captures video frames from the webcam 3–5 times per second and POSTs JPEG payloads to `/api/detection/detect`.
-2. **Object Detection:** The backend `DetectorService` runs YOLOv8n inference (or deterministic mock if `DETECTOR_MODE=mock`) on CPU/GPU, producing bounding boxes, class names, and confidence scores.
-3. **Temporal Smoothing & Stabilization:** Detections enter a frame buffer. An item enters the active cart only after appearing in $N$ consecutive frames ($N=3$), suppressing spurious single-frame misidentifications. An item remains in cart until absent for $M$ consecutive frames ($M=5$), suppressing camera occlusion flicker.
+1. **Live Camera Capture:** The browser captures webcam frames about 3.3 times per second and POSTs base64 JPEG payloads to `/api/detection/detect-base64`.
+2. **Object Detection:** The backend `DetectorService` runs the configured YOLO model (YOLO11 Nano V2 by default in container deployment, or deterministic mock if `DETECTOR_MODE=mock`) on CPU/GPU, producing bounding boxes, class names, and confidence scores.
+3. **Cart Synchronization:** The browser sends detections to `/api/cart/sync`; the backend matches active catalog records and confirms additions after $N=3$ consecutive frames. Counts do not grow from repeated frames, and camera absence does not remove items.
 4. **Manual Corrections:** The cashier can adjust item quantities, add products manually from catalog search, or remove false positives on the touchscreen UI.
 5. **Atomic Checkout with Idempotency:**
    - The cashier clicks **Pay & Checkout**. The request sends an `idempotency_key` (UUID v4) and the cart items to `/api/checkout`.
@@ -467,13 +467,18 @@ erDiagram
 ## 🧠 Key Concepts & Engineering Principles
 
 ### 1. YOLO Real-Time Inference Flow
-VisionCart AI uses Ultralytics YOLOv8 (specifically `yolov8n` nano weights) optimized for CPU/GPU inference.
+VisionCart AI uses the Ultralytics YOLO11 Nano V2 weights at
+`computer_vision/models/VisionCart_18SKU_V2_best.pt`. The backend resolves relative
+`MODEL_PATH` values from the repository root and reuses one lazily loaded model for
+inference. Set `DETECTOR_MODE=yolo` to enable it; `DETECTOR_MODE=mock` remains available
+for development and tests. The default confidence threshold is configurable with
+`CONFIDENCE_THRESHOLD` (0.35).
 ```mermaid
 flowchart LR
     Frame["Webcam Frame (Base64 JPEG)"] --> Decode["OpenCV Resilient Decoding"]
     Decode --> Preprocess["RGB Normalize (640x480)"]
-    Preprocess --> Model["YOLOv8 Inference"]
-    Model --> Filter["Confidence Filter (>= 0.45)"]
+    Preprocess --> Model["YOLO11 V2 Inference"]
+    Model --> Filter["Confidence Filter (>= 0.35)"]
     Filter --> NMS["Non-Maximum Suppression (NMS)"]
     NMS --> Map["Catalog Class Mapping"]
     Map --> Output["Detections + Bounding Boxes"]

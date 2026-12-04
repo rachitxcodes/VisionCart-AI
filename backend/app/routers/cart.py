@@ -1,5 +1,5 @@
-from typing import Any, List, Optional
-from pydantic import BaseModel
+from typing import List, Optional
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -12,12 +12,43 @@ from app.services.cart_service import cart_manager
 router = APIRouter(prefix="/api/cart", tags=["Cart & Frame Smoothing"])
 
 
+class IncomingBox(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    x1: float = Field(0.0, allow_inf_nan=False)
+    y1: float = Field(0.0, allow_inf_nan=False)
+    x2: float = Field(0.0, allow_inf_nan=False)
+    y2: float = Field(0.0, allow_inf_nan=False)
+
+
+class IncomingDetectionItem(BaseModel):
+    """Untrusted detection item from browser or backend detector; prices/IDs are stripped."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    class_id: Optional[int] = Field(None, ge=0, le=10000)
+    class_name: Optional[str] = Field(None, max_length=100)
+    name: Optional[str] = Field(None, max_length=100)
+    confidence: float = Field(1.0, ge=0.0, le=1.0, allow_inf_nan=False)
+    box: Optional[IncomingBox] = None
+
+
 class SyncDetectionsRequest(BaseModel):
-    detected_classes: Optional[List[str]] = None
-    detections: Optional[List[Any]] = None
-    session_id: Optional[str] = "default"
-    frame_width: Optional[int] = 640
-    frame_height: Optional[int] = 480
+    detected_classes: Optional[List[str]] = Field(None, max_length=50)
+    detections: Optional[List[IncomingDetectionItem]] = Field(None, max_length=50)
+    session_id: Optional[str] = Field("default", min_length=1, max_length=128)
+    frame_width: Optional[int] = Field(640, ge=1, le=8192)
+    frame_height: Optional[int] = Field(480, ge=1, le=8192)
+
+    @field_validator("detected_classes")
+    @classmethod
+    def validate_detected_classes(cls, v: Optional[List[str]]) -> Optional[List[str]]:
+        if v is None:
+            return v
+        for item in v:
+            if len(item) > 100:
+                raise ValueError("Detected class name must be at most 100 characters.")
+        return v
 
     def get_classes(self) -> List[str]:
         if self.detected_classes is not None:
@@ -25,19 +56,16 @@ class SyncDetectionsRequest(BaseModel):
         if self.detections is not None:
             classes = []
             for d in self.detections:
-                if isinstance(d, dict):
-                    name = d.get("class_name") or d.get("name")
-                    if name:
-                        classes.append(name)
-                elif hasattr(d, "class_name"):
-                    classes.append(d.class_name)
+                name = d.class_name or d.name
+                if name:
+                    classes.append(name)
             return classes
         return []
 
 
 class DismissCandidateRequest(BaseModel):
-    predicted_class: str
-    session_id: Optional[str] = "default"
+    predicted_class: str = Field(..., min_length=1, max_length=100)
+    session_id: Optional[str] = Field("default", min_length=1, max_length=128)
 
 
 @router.post("/sync-frame", response_model=CartSummarySchema)

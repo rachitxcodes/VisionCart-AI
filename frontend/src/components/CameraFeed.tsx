@@ -2,8 +2,23 @@ import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api/client';
 import { cartApi } from '../api/cart';
-import { DetectionItem } from '../types';
+import { productsApi } from '../api/products';
+import { DetectionItem, Product } from '../types';
+import {
+  LoadedYoloSession,
+  OnnxExecutionProvider,
+  createYoloSession,
+  runBrowserYoloDetection,
+} from '../vision/yoloOnnx';
 import { Camera, CameraOff, Video, AlertCircle, RefreshCw, HelpCircle } from 'lucide-react';
+
+const rawRunner = ((import.meta as any).env?.VITE_DETECTOR_RUNNER || 'backend').trim().toLowerCase();
+const DETECTOR_RUNNER: 'browser' | 'backend' = rawRunner === 'browser' ? 'browser' : 'backend';
+const ONNX_MODEL_URL =
+  ((import.meta as any).env?.VITE_ONNX_MODEL_URL || '/models/VisionCart_18SKU_V2_best.onnx').trim();
+const parsedConf = parseFloat((import.meta as any).env?.VITE_CONFIDENCE_THRESHOLD || '');
+const BROWSER_CONF_THRESHOLD =
+  Number.isFinite(parsedConf) && parsedConf >= 0.05 && parsedConf <= 0.95 ? parsedConf : 0.25;
 
 interface CameraFeedProps {
   onDetections: (detections: DetectionItem[]) => void;
@@ -23,23 +38,76 @@ export const CameraFeed: React.FC<CameraFeedProps> = ({
   const [isCameraActive, setIsCameraActive] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [detectorError, setDetectorError] = useState<string | null>(null);
-  const [detectorMode, setDetectorMode] = useState<string>('real');
+  const [detectorMode, setDetectorMode] = useState<string>(
+    DETECTOR_RUNNER === 'browser' ? 'browser' : 'real'
+  );
+  const [browserModelStatus, setBrowserModelStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>(
+    DETECTOR_RUNNER === 'browser' ? 'loading' : 'idle'
+  );
+  const [browserProvider, setBrowserProvider] = useState<OnnxExecutionProvider | null>(null);
   const [isMockStreaming, setIsMockStreaming] = useState(false);
   const [lastInferenceTime, setLastInferenceTime] = useState<number | null>(null);
   const [detectionCount, setDetectionCount] = useState<number>(0);
   const streamRef = useRef<MediaStream | null>(null);
   const isInferringRef = useRef<boolean>(false);
+  const onnxSessionRef = useRef<LoadedYoloSession | null>(null);
+  const catalogByClassRef = useRef<Map<string, Product>>(new Map());
 
-  // Fetch initial detector status from /health
+  // Initialize either browser ONNX model or backend /health check depending on VITE_DETECTOR_RUNNER
   useEffect(() => {
+    let active = true;
+
+    if (DETECTOR_RUNNER === 'browser') {
+      setBrowserModelStatus('loading');
+      productsApi
+        .list()
+        .then((prods) => {
+          if (!active) return;
+          const map = new Map<string, Product>();
+          for (const p of prods) {
+            if (p.is_active && p.detector_class) {
+              map.set(p.detector_class.trim().toLowerCase(), p);
+            }
+          }
+          catalogByClassRef.current = map;
+        })
+        .catch((err) => {
+          console.warn('Failed to preload product catalog for browser overlay:', err);
+        });
+
+      createYoloSession(ONNX_MODEL_URL, true)
+        .then((loaded) => {
+          if (!active) return;
+          onnxSessionRef.current = loaded;
+          setBrowserProvider(loaded.provider);
+          setBrowserModelStatus('ready');
+          setDetectorMode(`browser-${loaded.provider}`);
+          setDetectorError(null);
+        })
+        .catch((err: any) => {
+          if (!active) return;
+          setBrowserModelStatus('error');
+          setDetectorError(err?.message || 'Failed to load browser ONNX YOLO model.');
+        });
+
+      return () => {
+        active = false;
+      };
+    }
+
     api.get('/health')
       .then((res) => {
+        if (!active) return;
         const mode = res.data?.detector || res.data?.detector_mode;
         if (mode) setDetectorMode(mode);
       })
       .catch((err) => {
         console.warn('Failed to fetch detector health:', err);
       });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Clear detections and overlay immediately
@@ -237,6 +305,40 @@ export const CameraFeed: React.FC<CameraFeedProps> = ({
 
     try {
       isInferringRef.current = true;
+
+      if (DETECTOR_RUNNER === 'browser') {
+        if (!onnxSessionRef.current) {
+          return;
+        }
+        const sourceEl: HTMLVideoElement | HTMLCanvasElement | null =
+          isCameraActive && videoRef.current
+            ? videoRef.current
+            : canvasRef.current;
+        if (!sourceEl) return;
+
+        const browserRes = await runBrowserYoloDetection(
+          onnxSessionRef.current,
+          sourceEl,
+          BROWSER_CONF_THRESHOLD,
+          0.45,
+          catalogByClassRef.current
+        );
+
+        // If user stopped feed while request was in-flight, discard results
+        if (!isCameraActive && !isMockStreaming) {
+          clearOverlay();
+          return;
+        }
+
+        setDetectorError(null);
+        setLastInferenceTime(browserRes.inferenceTimeMs);
+        setDetectionCount(browserRes.detections.length);
+        drawDetections(browserRes.detections, browserRes.frameWidth, browserRes.frameHeight);
+        onFrameCaptured?.(base64Image, browserRes.frameWidth, browserRes.frameHeight);
+        onDetections(browserRes.detections);
+        return;
+      }
+
       const startTime = performance.now();
       const res = await cartApi.detectBase64(base64Image);
       const elapsed = Math.round(performance.now() - startTime);
@@ -248,7 +350,7 @@ export const CameraFeed: React.FC<CameraFeedProps> = ({
       }
 
       setDetectorError(null);
-      const activeMode = (res as any).detector_mode;
+      const activeMode = res.detector_mode;
       if (activeMode) {
         setDetectorMode(activeMode);
       }
@@ -306,6 +408,16 @@ export const CameraFeed: React.FC<CameraFeedProps> = ({
             <span className="text-[10px] font-bold text-white bg-rose-600 px-2 py-0.5 rounded-full uppercase tracking-wider animate-pulse flex items-center space-x-1">
               <span>DETECTOR ERROR</span>
             </span>
+          ) : DETECTOR_RUNNER === 'browser' ? (
+            browserModelStatus === 'ready' && browserProvider ? (
+              <span className="text-[10px] font-bold text-emerald-950 bg-emerald-400 px-2 py-0.5 rounded-full uppercase tracking-wider">
+                BROWSER • {browserProvider.toUpperCase()}
+              </span>
+            ) : (
+              <span className="text-[10px] font-bold text-sky-950 bg-sky-300 px-2 py-0.5 rounded-full uppercase tracking-wider">
+                LOADING ONNX...
+              </span>
+            )
           ) : isMockStreaming || detectorMode === 'mock' ? (
             <span className="text-[10px] font-bold text-amber-950 bg-amber-400 px-2 py-0.5 rounded-full uppercase tracking-wider">
               MOCK
@@ -477,10 +589,16 @@ export const CameraFeed: React.FC<CameraFeedProps> = ({
         <span className="font-mono text-emerald-400">
           {detectorError ? (
             <span className="text-rose-400">Detector Error</span>
+          ) : DETECTOR_RUNNER === 'browser' ? (
+            browserModelStatus === 'ready' && browserProvider ? (
+              `YOLO11 V2 Browser (${browserProvider.toUpperCase()})`
+            ) : (
+              <span className="text-sky-400">Loading Browser ONNX Model...</span>
+            )
           ) : isMockStreaming || detectorMode === 'mock' ? (
             <span className="text-amber-400">Mock / Synthetic Stream</span>
           ) : (
-            'YOLOv8 Real-time Inference'
+            'YOLO11 V2 Real-time Inference'
           )}
         </span>
       </div>

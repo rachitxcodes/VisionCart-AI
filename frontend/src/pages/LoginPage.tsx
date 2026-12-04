@@ -13,6 +13,11 @@ export const LoginPage: React.FC = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
 
+  const showDemoLogin =
+    (import.meta as any).env?.VITE_ENABLE_DEMO_LOGIN === 'true' ||
+    ((import.meta as any).env?.DEV &&
+      (import.meta as any).env?.VITE_ENABLE_DEMO_LOGIN !== 'false');
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -79,7 +84,7 @@ export const LoginPage: React.FC = () => {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@visioncart.local"
+                  placeholder="staff@visioncart.ai"
                   className="w-full bg-slate-950 border border-slate-700 rounded-xl pl-9 pr-3 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-colors"
                 />
               </div>
@@ -114,37 +119,39 @@ export const LoginPage: React.FC = () => {
             </button>
           </form>
 
-          {/* Demo Credentials Quick-Fill */}
-          <div className="mt-8 pt-6 border-t border-slate-800">
-            <span className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider text-center mb-3">
-              One-Click Demo Accounts
-            </span>
-            <div className="grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                onClick={() => handleFillDemo('admin@visioncart.local', 'Admin@1234')}
-                className="p-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 text-xs font-medium flex flex-col items-center justify-center space-y-1 transition-colors"
-              >
-                <div className="flex items-center space-x-1 font-bold">
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>Admin Demo</span>
-                </div>
-                <span className="text-[10px] text-amber-400/80">admin@visioncart.local</span>
-              </button>
+          {/* Demo Credentials Quick-Fill (development / explicitly enabled only) */}
+          {showDemoLogin && (
+            <div className="mt-8 pt-6 border-t border-slate-800">
+              <span className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider text-center mb-3">
+                One-Click Demo Accounts
+              </span>
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => handleFillDemo('admin@visioncart.local', 'Admin@1234')}
+                  className="p-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 text-xs font-medium flex flex-col items-center justify-center space-y-1 transition-colors"
+                >
+                  <div className="flex items-center space-x-1 font-bold">
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    <span>Admin Demo</span>
+                  </div>
+                  <span className="text-[10px] text-amber-400/80">admin@visioncart.local</span>
+                </button>
 
-              <button
-                type="button"
-                onClick={() => handleFillDemo('cashier@visioncart.local', 'Cashier@1234')}
-                className="p-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 text-xs font-medium flex flex-col items-center justify-center space-y-1 transition-colors"
-              >
-                <div className="flex items-center space-x-1 font-bold">
-                  <UserCheck className="w-3.5 h-3.5" />
-                  <span>Cashier Demo</span>
-                </div>
-                <span className="text-[10px] text-emerald-400/80">cashier@visioncart.local</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => handleFillDemo('cashier@visioncart.local', 'Cashier@1234')}
+                  className="p-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 text-xs font-medium flex flex-col items-center justify-center space-y-1 transition-colors"
+                >
+                  <div className="flex items-center space-x-1 font-bold">
+                    <UserCheck className="w-3.5 h-3.5" />
+                    <span>Cashier Demo</span>
+                  </div>
+                  <span className="text-[10px] text-emerald-400/80">cashier@visioncart.local</span>
+                </button>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </div>

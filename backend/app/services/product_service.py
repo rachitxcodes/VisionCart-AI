@@ -1,5 +1,5 @@
 from typing import List, Optional
-from sqlalchemy import select, or_
+from sqlalchemy import func, select, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import HTTPException, status
 
@@ -63,10 +63,19 @@ class ProductService:
     ) -> Optional[Product]:
         result = await db.execute(
             select(Product)
-            .filter(Product.detector_class == detector_class)
+            .filter(func.lower(Product.detector_class) == detector_class.strip().lower())
             .filter(Product.is_active == True)
         )
-        return result.scalars().first()
+        products = result.scalars().all()
+        if len(products) > 1:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=(
+                    f"Multiple active products use detector class "
+                    f"'{detector_class}'. Remove the duplicate mapping."
+                ),
+            )
+        return products[0] if products else None
 
     @classmethod
     async def create_product(

@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 import time
 import uuid
 from fastapi import FastAPI, Request
@@ -10,15 +11,31 @@ from app.core.config import settings
 from app.core.logging import setup_logging, logger
 from app.core.limiter import limiter
 from app.routers import health, auth, products, detection, cart, checkout, analytics, corrections
+from app.services.detector_service import get_detector
 
 setup_logging()
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    settings.validate_production_security()
+    if settings.DETECTOR_MODE.strip().lower() in ("real", "yolo"):
+        try:
+            detector = get_detector()
+            _ = detector.model
+            logger.info("[Startup] YOLO detector weights warmed up and ready.")
+        except Exception as exc:
+            logger.error(f"[Startup] Failed to warm up YOLO detector: {exc}")
+    yield
+
 
 app = FastAPI(
     title="VisionCart AI API",
     description="Real-time Computer Vision Retail Checkout and Inventory Platform",
     version="1.0.0",
-    docs_url="/docs",
-    redoc_url="/redoc",
+    docs_url="/docs" if settings.DEBUG else None,
+    redoc_url="/redoc" if settings.DEBUG else None,
+    lifespan=lifespan,
 )
 
 # Attach rate limiter
@@ -54,9 +71,12 @@ async def log_requests_middleware(request: Request, call_next):
             f"[{request_id}] {request.method} {request.url.path} - FAILED ({process_time:.2f}ms) - {exc}",
             exc_info=True,
         )
+        error_payload = {"detail": "Internal server error occurred.", "request_id": request_id}
+        if settings.DEBUG:
+            error_payload["error"] = str(exc)
         err_resp = JSONResponse(
             status_code=500,
-            content={"detail": "Internal server error occurred.", "error": str(exc), "request_id": request_id},
+            content=error_payload,
         )
         err_resp.headers["X-Request-ID"] = request_id
         return err_resp

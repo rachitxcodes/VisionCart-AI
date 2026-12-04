@@ -7,6 +7,9 @@ from app.models.product import Product
 from app.schemas.cart import CartItemSchema, CartSummarySchema, NormalizedBox, ReviewCandidate
 from app.services.product_service import ProductService
 
+MAX_DETECTIONS_PER_FRAME = 50
+MAX_ITEM_QUANTITY = 500
+
 
 class TemporalFrameSmoother:
     """Temporal frame smoothing engine implementing N-frame monotonic addition hysteresis.
@@ -44,12 +47,13 @@ class TemporalFrameSmoother:
             current_counts[cls_name] = current_counts.get(cls_name, 0) + 1
 
         for cls, observed in current_counts.items():
-            for level in range(1, observed + 1):
+            capped_observed = min(observed, MAX_ITEM_QUANTITY)
+            for level in range(1, capped_observed + 1):
                 key = (cls, level)
                 self.candidate_streaks[key] = self.candidate_streaks.get(key, 0) + 1
                 if self.candidate_streaks[key] >= self.n_frames:
                     if level > self.confirmed_counts.get(cls, 0):
-                        self.confirmed_counts[cls] = level
+                        self.confirmed_counts[cls] = min(level, MAX_ITEM_QUANTITY)
 
         # Reset candidate streaks for levels not observed in this frame so N frames must be strictly consecutive
         active_keys = set()
@@ -154,21 +158,22 @@ class CartManager:
         raw_items = []
 
         if detections:
-            for d in detections:
+            for d in detections[:MAX_DETECTIONS_PER_FRAME]:
                 if isinstance(d, dict):
                     cls_name = d.get("class_name") or d.get("name") or ""
                     conf = float(d.get("confidence", 1.0))
-                    box = d.get("box", {})
+                    box = d.get("box") or {}
                 elif hasattr(d, "class_name"):
-                    cls_name = getattr(d, "class_name", "")
+                    cls_name = getattr(d, "class_name", None) or getattr(d, "name", None) or ""
                     conf = float(getattr(d, "confidence", 1.0))
-                    box = getattr(d, "box", {})
+                    box = getattr(d, "box", None) or {}
                 else:
                     continue
+                conf = max(0.0, min(1.0, conf))
                 raw_items.append((str(cls_name).lower().strip(), conf, box))
         elif detected_classes:
-            for c in detected_classes:
-                raw_items.append((c.lower().strip(), 1.0, {"x1": 0, "y1": 0, "x2": frame_width, "y2": frame_height}))
+            for c in detected_classes[:MAX_DETECTIONS_PER_FRAME]:
+                raw_items.append((str(c).lower().strip(), 1.0, {"x1": 0, "y1": 0, "x2": frame_width, "y2": frame_height}))
 
         suppressed = self.suppressed_candidates.get(session_id, set())
         candidate_streaks = self.candidate_streaks.setdefault(session_id, {})

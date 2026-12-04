@@ -1,0 +1,23 @@
+FROM python:3.11-slim
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1 \
+    DETECTOR_MODE=client \
+    CORRECTIONS_DIR=/app/data/corrections \
+    PORT=8000
+
+WORKDIR /app
+
+# Lightweight dependencies (excludes PyTorch, Ultralytics, and OpenCV for 512MB free-tier hosting)
+COPY backend/requirements-lite.txt /app/requirements-lite.txt
+RUN pip install --upgrade pip && \
+    pip install -r requirements-lite.txt
+
+COPY backend/ /app/
+
+RUN mkdir -p /app/data/corrections
+
+EXPOSE 8000
+
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1 --proxy-headers --forwarded-allow-ips='*'"]

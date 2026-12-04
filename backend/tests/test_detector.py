@@ -1,5 +1,7 @@
 import io
 import base64
+import sys
+from types import SimpleNamespace
 import numpy as np
 from PIL import Image
 import pytest
@@ -7,7 +9,7 @@ from httpx import AsyncClient, ASGITransport
 
 from app.main import app
 from app.core.config import settings
-from app.services.detector_service import MockDetector, Detector
+from app.services.detector_service import Detector, MockDetector, YOLODetector
 
 
 def create_test_image_bytes(width: int = 640, height: int = 480) -> bytes:
@@ -54,6 +56,73 @@ def test_mock_detector_unit():
         assert 0 <= d.box.y1 < d.box.y2 <= 480
 
 
+def test_yolo_detector_loads_once_and_preserves_model_class_name(tmp_path, monkeypatch):
+    weights = tmp_path / "custom.pt"
+    weights.write_bytes(b"test weights")
+    loaded_paths = []
+
+    class FakeModel:
+        names = {
+            0: "Britannia_cake_gobbles_choco",
+            1: "Cadbury_dairy_milk",
+        }
+
+        def __init__(self):
+            self.predict_calls = 0
+            self.sources = []
+
+        def predict(self, **kwargs):
+            self.predict_calls += 1
+            self.sources.append(kwargs["source"])
+            scalar = lambda value: SimpleNamespace(item=lambda: value)
+            boxes = [
+                SimpleNamespace(
+                    cls=[scalar(class_id)],
+                    conf=[scalar(confidence)],
+                    xyxy=[SimpleNamespace(tolist=lambda coordinates=coordinates: coordinates)],
+                )
+                for class_id, confidence, coordinates in (
+                    (0, 0.91, [10, 20, 100, 120]),
+                    (1, 0.83, [120, 40, 210, 140]),
+                )
+            ]
+            return [SimpleNamespace(boxes=boxes, names=self.names)]
+
+    model = FakeModel()
+
+    def fake_yolo(path):
+        loaded_paths.append(path)
+        return model
+
+    monkeypatch.setitem(sys.modules, "ultralytics", SimpleNamespace(YOLO=fake_yolo))
+    detector = YOLODetector(model_path=str(weights), conf_threshold=0.35)
+    image = np.zeros((480, 640, 3), dtype=np.uint8)
+    image[0, 0] = [1, 2, 3]
+
+    first, _ = detector.detect(image)
+    second, _ = detector.detect(image)
+
+    assert loaded_paths == [str(weights.resolve())]
+    assert model.predict_calls == 2
+    assert model.sources[0][0, 0].tolist() == [3, 2, 1]
+    assert first[0].class_id == 0
+    assert first[0].class_name == "Britannia_cake_gobbles_choco"
+    assert first[0].confidence == 0.91
+    assert first[0].box.x1 == 10
+    assert [d.class_name for d in first] == [
+        "Britannia_cake_gobbles_choco",
+        "Cadbury_dairy_milk",
+    ]
+    assert second[0].class_name == first[0].class_name
+
+
+def test_yolo_detector_reports_missing_weights(tmp_path):
+    detector = YOLODetector(model_path=str(tmp_path / "missing.pt"))
+
+    with pytest.raises(FileNotFoundError, match="Set MODEL_PATH"):
+        _ = detector.model
+
+
 @pytest.mark.asyncio
 async def test_detect_endpoint_multipart_upload(cashier_headers, monkeypatch):
     """Verify POST /api/detection/detect with file upload and catalog enrichment."""
@@ -80,8 +149,10 @@ async def test_detect_endpoint_multipart_upload(cashier_headers, monkeypatch):
         banana_det = next((d for d in data["detections"] if d["class_name"] == "banana"), None)
         assert banana_det is not None
         assert banana_det["product_id"] is not None
+        assert banana_det["product_sku"] == "PRD-BAN-001"
         assert banana_det["product_name"] == "Fresh Organic Banana"
         assert banana_det["price_paise"] == 6000
+        assert isinstance(banana_det["stock"], int)
 
 
 @pytest.mark.asyncio

@@ -9,12 +9,14 @@ from app.core.config import settings
 is_sqlite = settings.DATABASE_URL.startswith("sqlite")
 
 # Async Engine for FastAPI Request Lifecycle
-connect_args = {"check_same_thread": False} if is_sqlite else {}
+connect_args = settings.async_database_connect_args
+async_engine_kwargs = {"pool_pre_ping": True} if not is_sqlite else {}
 async_engine = create_async_engine(
     settings.DATABASE_URL,
     echo=False,
     connect_args=connect_args,
     future=True,
+    **async_engine_kwargs,
 )
 
 AsyncSessionLocal = async_sessionmaker(
@@ -26,12 +28,15 @@ AsyncSessionLocal = async_sessionmaker(
 )
 
 # Sync Engine for Alembic migrations and CLI seed scripts
-sync_connect_args = {"check_same_thread": False} if settings.SYNC_DATABASE_URL.startswith("sqlite") else {}
+is_sync_sqlite = settings.SYNC_DATABASE_URL.startswith("sqlite")
+sync_connect_args = {"check_same_thread": False} if is_sync_sqlite else {}
+sync_engine_kwargs = {"pool_pre_ping": True} if not is_sync_sqlite else {}
 sync_engine = create_engine(
     settings.SYNC_DATABASE_URL,
     echo=False,
     connect_args=sync_connect_args,
     future=True,
+    **sync_engine_kwargs,
 )
 
 SyncSessionLocal = sessionmaker(

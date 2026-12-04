@@ -17,8 +17,10 @@ class Detection(BaseModel):
     confidence: float
     box: BoundingBox
     product_id: Optional[int] = None
+    product_sku: Optional[str] = None
     product_name: Optional[str] = None
     price_paise: Optional[int] = None
+    stock: Optional[int] = None
 
 
 class DetectionResponse(BaseModel):

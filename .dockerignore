@@ -1,0 +1,64 @@
+# Git and CI
+.git/
+.github/
+.gitignore
+
+# Python environments and caches
+.venv/
+venv/
+env/
+ENV/
+**/__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / frontend artifacts
+node_modules/
+**/node_modules/
+frontend/dist/
+frontend/build/
+frontend/.vite/
+frontend/coverage/
+
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+backend/.env
+frontend/.env
+
+# Local databases, backups, and runtime corrections data
+*.db
+*.db.*
+*.sqlite
+*.sqlite3
+*.backup
+*.bak
+pgdata/
+backend/data/
+data/
+backend/backend/
+
+# Non-deployment weights, notebooks, and docs
+ml/weights/*.pt
+ml/weights/*.onnx
+ml/weights/*.weights
+ml/weights/*.bin
+yolov8n.pt
+backend/yolov8n.pt
+bus_test.jpg
+computer_vision/notebooks/
+docs/
+scripts/
+
+# IDE and OS artifacts
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db

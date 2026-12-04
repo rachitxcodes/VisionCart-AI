@@ -68,6 +68,8 @@ export const CashierPage: React.FC = () => {
 
   const sessionIdRef = useRef(sessionId);
   sessionIdRef.current = sessionId;
+  const frameDimensionsRef = useRef(frameDimensions);
+  frameDimensionsRef.current = frameDimensions;
 
   // Load product catalog for picker
   useEffect(() => {
@@ -94,6 +96,7 @@ export const CashierPage: React.FC = () => {
   // Frame capture listener
   const handleFrameCaptured = useCallback((frameDataUrl: string, width: number, height: number) => {
     setActiveFrameDataUrl(frameDataUrl);
+    frameDimensionsRef.current = { width, height };
     setFrameDimensions({ width, height });
   }, []);
 
@@ -103,7 +106,12 @@ export const CashierPage: React.FC = () => {
       if (isCheckingOut) return;
       try {
         setIsProcessingCart(true);
-        const updatedCart = await cartApi.syncDetections(sessionIdRef.current, detections);
+        const updatedCart = await cartApi.syncDetections(
+          sessionIdRef.current,
+          detections,
+          frameDimensionsRef.current.width,
+          frameDimensionsRef.current.height
+        );
         setCart(updatedCart);
       } catch (err) {
         console.error('Failed to sync detections to cart:', err);

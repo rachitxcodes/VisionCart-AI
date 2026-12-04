@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import api from '../api/client';
 import { correctionsApi } from '../api/corrections';
 import { Correction, CorrectionStats } from '../types';
 import {
@@ -13,6 +14,43 @@ import {
   HelpCircle,
   XCircle,
 } from 'lucide-react';
+
+const AuthorizedCorrectionImage: React.FC<{
+  src: string;
+  alt: string;
+  className?: string;
+}> = ({ src, alt, className }) => {
+  const [objectUrl, setObjectUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    let createdUrl: string | null = null;
+
+    api
+      .get(src, { responseType: 'blob' })
+      .then((res) => {
+        if (!active) return;
+        createdUrl = URL.createObjectURL(res.data);
+        setObjectUrl(createdUrl);
+      })
+      .catch(() => {
+        if (active) setObjectUrl(null);
+      });
+
+    return () => {
+      active = false;
+      if (createdUrl) {
+        URL.revokeObjectURL(createdUrl);
+      }
+    };
+  }, [src]);
+
+  if (!objectUrl) {
+    return <div className={`bg-slate-900 ${className || ''}`} aria-label={alt} />;
+  }
+
+  return <img src={objectUrl} alt={alt} className={className} loading="lazy" />;
+};
 
 export const AdminCorrectionsPage: React.FC = () => {
   const [corrections, setCorrections] = useState<Correction[]>([]);
@@ -284,11 +322,10 @@ export const AdminCorrectionsPage: React.FC = () => {
                         className="w-12 h-12 rounded-lg bg-slate-950 border border-slate-800 overflow-hidden hover:border-indigo-500 transition-colors block"
                         title="Click to view full frame"
                       >
-                        <img
+                        <AuthorizedCorrectionImage
                           src={corr.image_url}
                           alt="Correction frame"
                           className="w-full h-full object-cover"
-                          loading="lazy"
                         />
                       </button>
                     </td>
@@ -419,7 +456,7 @@ export const AdminCorrectionsPage: React.FC = () => {
               </button>
             </div>
             <div className="p-2 bg-slate-950 flex items-center justify-center">
-              <img
+              <AuthorizedCorrectionImage
                 src={selectedImageModal}
                 alt="Full resolution frame"
                 className="max-h-[70vh] object-contain rounded-lg"

@@ -69,9 +69,9 @@ class CartSummarySchema(BaseModel):
 
 
 class ManualCartItemUpdate(BaseModel):
-    product_id: int
-    quantity: int = Field(..., ge=0, description="0 to remove, >0 to set quantity")
-    session_id: Optional[str] = None
+    product_id: int = Field(..., ge=1)
+    quantity: int = Field(..., ge=0, le=500, description="0 to remove, 1-500 to set quantity")
+    session_id: Optional[str] = Field(None, min_length=1, max_length=128)
 
 
 class ProcessFrameCartRequest(BaseModel):

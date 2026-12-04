@@ -4,14 +4,14 @@ from pydantic import BaseModel, Field, ConfigDict
 
 
 class CheckoutItemRequest(BaseModel):
-    product_id: int
-    quantity: int = Field(..., ge=1)
+    product_id: int = Field(..., ge=1)
+    quantity: int = Field(..., ge=1, le=500)
 
 
 class CheckoutRequest(BaseModel):
-    items: List[CheckoutItemRequest] = Field(..., min_length=1)
+    items: List[CheckoutItemRequest] = Field(..., min_length=1, max_length=100)
     idempotency_key: str = Field(..., min_length=8, max_length=128)
-    session_id: Optional[str] = "default"
+    session_id: Optional[str] = Field("default", min_length=1, max_length=128)
 
 
 class InvoiceItemResponse(BaseModel):
