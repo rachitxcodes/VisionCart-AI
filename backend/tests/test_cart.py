@@ -33,34 +33,33 @@ def test_temporal_frame_smoother_no_removal_on_absence():
     assert smoother.confirmed_counts.get("banana") == 1
 
 
-def test_showing_one_item_repeatedly_keeps_quantity_one():
-    """Verify showing 1 item repeatedly keeps quantity 1 (not summed across appearances)."""
-    smoother = TemporalFrameSmoother(n_frames=3)
+def test_showing_one_item_brief_flicker_keeps_one_but_deliberate_rescan_increments():
+    """Brief flicker (<10 frames absent) keeps quantity 1; deliberate removal (>=10 frames) + N-frame rescan increments."""
+    smoother = TemporalFrameSmoother(n_frames=3, rescan_absence_frames=10)
 
-    # First appearance: 3 frames
+    # First appearance: 3 frames -> qty 1
     for _ in range(3):
         smoother.update(["banana"])
     assert smoother.confirmed_counts.get("banana") == 1
 
-    # Leave view for 10 frames
-    for _ in range(10):
+    # Brief flicker/occlusion for 5 frames -> re-appear -> stays 1
+    for _ in range(5):
         smoother.update([])
-    assert smoother.confirmed_counts.get("banana") == 1
-
-    # Second appearance of same 1 item for 5 frames -> stays 1, not 2
     for _ in range(5):
         res = smoother.update(["banana"])
         assert res.get("banana") == 1
 
-    # Leave view again for 20 frames
-    for _ in range(20):
-        smoother.update([])
-    assert smoother.confirmed_counts.get("banana") == 1
-
-    # Third appearance for 10 frames -> still stays 1
+    # Deliberate removal for 10 frames -> second scan for 3 frames -> increments to 2
     for _ in range(10):
-        res = smoother.update(["banana"])
-        assert res.get("banana") == 1
+        smoother.update([])
+    for _ in range(2):
+        assert smoother.update(["banana"]).get("banana") == 1
+    res2 = smoother.update(["banana"])
+    assert res2.get("banana") == 2
+
+    # Holding that 2nd item continuously for 10 more frames keeps quantity at 2
+    for _ in range(10):
+        assert smoother.update(["banana"]).get("banana") == 2
 
 
 def test_two_items_together_gives_quantity_two_and_stays_when_one_leaves():

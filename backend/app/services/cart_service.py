@@ -32,12 +32,22 @@ class TemporalFrameSmoother:
          quantity for N consecutive frames.
     """
 
-    def __init__(self, n_frames: Optional[int] = None, m_frames: Optional[int] = None):
+    def __init__(
+        self,
+        n_frames: Optional[int] = None,
+        m_frames: Optional[int] = None,
+        rescan_absence_frames: int = 10,
+    ):
         # m_frames is accepted for backward-compatibility but ignored since removal-on-absence is deleted
         self.n_frames = n_frames or settings.SMOOTHING_N_FRAMES
+        self.rescan_absence_frames = rescan_absence_frames
         self.confirmed_counts: Dict[str, int] = {}
         # (class_name, level) -> consecutive frame counter
         self.candidate_streaks: Dict[Tuple[str, int], int] = {}
+        # class_name -> consecutive frames absent after confirmation
+        self.absent_streaks: Dict[str, int] = {}
+        # class_name -> whether a new N-frame appearance should increment quantity by +1
+        self.ready_for_rescan: Dict[str, bool] = {}
 
     def update(self, detected_classes: List[str]) -> Dict[str, int]:
         """Process incoming raw detected classes from one video frame."""
@@ -46,13 +56,28 @@ class TemporalFrameSmoother:
             cls_name = c.lower().strip()
             current_counts[cls_name] = current_counts.get(cls_name, 0) + 1
 
+        # Track deliberate absence on already-confirmed classes so scanning a 2nd item one-by-one increments qty
+        for cls in list(self.confirmed_counts.keys()):
+            if current_counts.get(cls, 0) == 0:
+                self.absent_streaks[cls] = self.absent_streaks.get(cls, 0) + 1
+                if self.absent_streaks[cls] >= self.rescan_absence_frames and not self.ready_for_rescan.get(cls, False):
+                    self.ready_for_rescan[cls] = True
+                    self.candidate_streaks[(cls, 1)] = 0
+            else:
+                self.absent_streaks[cls] = 0
+
         for cls, observed in current_counts.items():
             capped_observed = min(observed, MAX_ITEM_QUANTITY)
             for level in range(1, capped_observed + 1):
                 key = (cls, level)
                 self.candidate_streaks[key] = self.candidate_streaks.get(key, 0) + 1
                 if self.candidate_streaks[key] >= self.n_frames:
-                    if level > self.confirmed_counts.get(cls, 0):
+                    if level == 1 and self.ready_for_rescan.get(cls, False):
+                        self.confirmed_counts[cls] = min(
+                            self.confirmed_counts.get(cls, 0) + 1, MAX_ITEM_QUANTITY
+                        )
+                        self.ready_for_rescan[cls] = False
+                    elif level > self.confirmed_counts.get(cls, 0):
                         self.confirmed_counts[cls] = min(level, MAX_ITEM_QUANTITY)
 
         # Reset candidate streaks for levels not observed in this frame so N frames must be strictly consecutive
@@ -82,6 +107,8 @@ class TemporalFrameSmoother:
         """Remove a specific class from confirmed detections and clear its candidate streaks."""
         cls_name = cls.lower().strip()
         self.confirmed_counts.pop(cls_name, None)
+        self.absent_streaks.pop(cls_name, None)
+        self.ready_for_rescan.pop(cls_name, None)
         for (c, l) in list(self.candidate_streaks.keys()):
             if c == cls_name:
                 self.candidate_streaks.pop((c, l), None)
@@ -90,6 +117,8 @@ class TemporalFrameSmoother:
         """Reset all internal streaks and confirmed counts (called on new sale / clear cart)."""
         self.confirmed_counts.clear()
         self.candidate_streaks.clear()
+        self.absent_streaks.clear()
+        self.ready_for_rescan.clear()
 
 
 def calculate_line_item(product: Product, quantity: int, is_manual: bool = False) -> CartItemSchema:
