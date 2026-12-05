@@ -48,7 +48,7 @@ const TIMELINE_OPTIONS: Array<{
 ];
 
 export const AdminDashboardPage: React.FC = () => {
-  const [timeline, setTimeline] = useState<TimelineRange>('1h');
+  const [timeline, setTimeline] = useState<TimelineRange>('30d');
   const [kpis, setKpis] = useState<SummaryKPIs | null>(null);
   const [timelineData, setTimelineData] = useState<RevenueTimelineEntry[]>([]);
   const [topProducts, setTopProducts] = useState<TopProductEntry[]>([]);
@@ -56,24 +56,54 @@ export const AdminDashboardPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [restockingId, setRestockingId] = useState<number | null>(null);
 
-  const activeOption = TIMELINE_OPTIONS.find((opt) => opt.key === timeline) || TIMELINE_OPTIONS[1];
+  const activeOption = TIMELINE_OPTIONS.find((opt) => opt.key === timeline) || TIMELINE_OPTIONS[5];
 
   const fetchDashboardData = async () => {
     setIsLoading(true);
     try {
-      const [kpiRes, revRes, topRes, lowRes] = await Promise.all([
+      const [kpiResult, revResult, topResult, lowResult] = await Promise.allSettled([
         analyticsApi.getKPIs(activeOption.kpiDays, activeOption.kpiHours),
         analyticsApi.getRevenueTimeline(timeline),
         analyticsApi.getTopProducts(6),
         analyticsApi.getLowStockAlerts(),
       ]);
 
-      setKpis(kpiRes);
-      setTimelineData(revRes);
-      setTopProducts(topRes);
-      setLowStockAlerts(lowRes);
-    } catch (err) {
-      console.error('Failed to load analytics dashboard data:', err);
+      if (kpiResult.status === 'fulfilled') {
+        setKpis(kpiResult.value);
+      } else {
+        console.error('Failed to load KPIs:', kpiResult.reason);
+      }
+
+      if (revResult.status === 'fulfilled') {
+        setTimelineData(revResult.value);
+      } else {
+        console.warn('Revenue timeline endpoint unavailable, falling back to daily-revenue:', revResult.reason);
+        try {
+          const dailyFallback = await analyticsApi.getDailyRevenue(activeOption.kpiDays);
+          setTimelineData(
+            dailyFallback.map((d) => ({
+              bucket_start: d.day,
+              label: d.day,
+              revenue_paise: d.revenue_paise,
+              invoice_count: d.invoice_count,
+            }))
+          );
+        } catch (fallbackErr) {
+          console.error('Failed to load daily-revenue fallback:', fallbackErr);
+        }
+      }
+
+      if (topResult.status === 'fulfilled') {
+        setTopProducts(topResult.value);
+      } else {
+        console.error('Failed to load top products:', topResult.reason);
+      }
+
+      if (lowResult.status === 'fulfilled') {
+        setLowStockAlerts(lowResult.value);
+      } else {
+        console.error('Failed to load low stock alerts:', lowResult.reason);
+      }
     } finally {
       setIsLoading(false);
     }
