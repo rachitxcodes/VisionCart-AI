@@ -226,7 +226,7 @@ export const HomePage: React.FC = () => {
               className={`px-4 py-1.5 rounded-full text-[13px] font-medium transition-colors ${
                 item.active
                   ? 'bg-[#1a1329] text-[#f7f7f8] border border-[#9312ff]/40'
-                  : 'text-[#8b8988] hover:text-[#f7f7f8]'
+                  : 'text-[#b8b5c0] hover:text-[#f7f7f8]'
               }`}
             >
               {item.label}
@@ -282,7 +282,7 @@ export const HomePage: React.FC = () => {
               className={`block px-3.5 py-2 rounded-lg text-sm font-medium ${
                 item.active
                   ? 'bg-[#9312ff]/20 text-white border border-[#9312ff]/40'
-                  : 'text-[#8b8988] hover:text-white'
+                  : 'text-[#b8b5c0] hover:text-white'
               }`}
             >
               {item.label}
@@ -316,7 +316,7 @@ export const HomePage: React.FC = () => {
           </span>
         </h1>
 
-        <p className="rv-anim-lede mt-3.5 max-w-2xl text-[14px] sm:text-[15px] leading-relaxed text-[#8b8988] font-normal">
+        <p className="rv-anim-lede mt-3.5 max-w-2xl text-[14px] sm:text-[15px] leading-relaxed text-[#b8b5c0] font-normal">
           Real-time 18-class product recognition, sticky cart smoothing, atomic GST-split billing, and role-based Admin & Cashier workspaces.
         </p>
 
@@ -359,21 +359,21 @@ export const HomePage: React.FC = () => {
           <div className="rv-card rounded-xl px-4 py-2.5 flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold text-[#f7f7f8]">YOLO11 V2 Vision</p>
-              <p className="text-[11px] text-[#8b8988]">18 Indian retail SKUs</p>
+              <p className="text-[11px] text-[#b8b5c0]">18 Indian retail SKUs</p>
             </div>
             <span className="font-mono text-[10px] text-[#b76cff] bg-[#9312ff]/15 px-2 py-0.5 rounded">ONNX / PT</span>
           </div>
           <div className="rv-card rounded-xl px-4 py-2.5 flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold text-[#f7f7f8]">Atomic GST Billing</p>
-              <p className="text-[11px] text-[#8b8988]">CGST / SGST + PDF receipt</p>
+              <p className="text-[11px] text-[#b8b5c0]">CGST / SGST + PDF receipt</p>
             </div>
             <span className="font-mono text-[10px] text-[#45b558] bg-[#45b558]/10 px-2 py-0.5 rounded">ACID</span>
           </div>
           <div className="rv-card rounded-xl px-4 py-2.5 flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold text-[#f7f7f8]">Role-Based Access</p>
-              <p className="text-[11px] text-[#8b8988]">Admin & Cashier accounts</p>
+              <p className="text-[11px] text-[#b8b5c0]">Admin & Cashier accounts</p>
             </div>
             <span className="font-mono text-[10px] text-[#d4d2d0] bg-white/[0.06] px-2 py-0.5 rounded">JWT</span>
           </div>
@@ -406,7 +406,7 @@ export const HomePage: React.FC = () => {
                 </div>
                 <button
                   onClick={() => navigate('/guide')}
-                  className="text-[#8b8988] hover:text-[#f7f7f8] transition-colors"
+                  className="text-[#b8b5c0] hover:text-[#f7f7f8] transition-colors"
                   aria-label="Open Guide & Settings"
                 >
                   <Settings className="w-3.5 h-3.5" />
@@ -423,7 +423,7 @@ export const HomePage: React.FC = () => {
                       className={`flex items-center space-x-2.5 px-3 py-2 rounded-lg text-[13px] font-medium whitespace-nowrap transition-colors ${
                         item.active
                           ? 'bg-[#9312ff]/20 text-[#f7f7f8] border border-[#9312ff]/45'
-                          : 'text-[#8b8988] hover:text-[#f7f7f8] hover:bg-white/[0.04] border border-transparent'
+                          : 'text-[#b8b5c0] hover:text-[#f7f7f8] hover:bg-white/[0.04] border border-transparent'
                       }`}
                     >
                       <Icon className="w-4 h-4 flex-shrink-0" />
@@ -440,7 +440,7 @@ export const HomePage: React.FC = () => {
                     <button
                       key={item.label}
                       onClick={item.onClick}
-                      className="flex items-center space-x-2.5 px-3 py-2 rounded-lg text-[13px] font-medium whitespace-nowrap text-[#8b8988] hover:text-[#f7f7f8] hover:bg-white/[0.04] transition-colors"
+                      className="flex items-center space-x-2.5 px-3 py-2 rounded-lg text-[13px] font-medium whitespace-nowrap text-[#b8b5c0] hover:text-[#f7f7f8] hover:bg-white/[0.04] transition-colors"
                     >
                       <Icon className="w-4 h-4 flex-shrink-0" />
                       <span>{item.label}</span>
@@ -471,7 +471,7 @@ export const HomePage: React.FC = () => {
               <div className="flex items-center space-x-2.5">
                 <button
                   onClick={loadLiveMetrics}
-                  className="p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-[#8b8988] hover:text-[#f7f7f8] border border-white/[0.07] transition-colors"
+                  className="p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-[#b8b5c0] hover:text-[#f7f7f8] border border-white/[0.07] transition-colors"
                   title="Refresh Metrics"
                   aria-label="Refresh Metrics"
                 >
@@ -479,13 +479,13 @@ export const HomePage: React.FC = () => {
                 </button>
                 <Link
                   to="/guide"
-                  className="p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-[#8b8988] hover:text-[#f7f7f8] border border-white/[0.07] transition-colors"
+                  className="p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-[#b8b5c0] hover:text-[#f7f7f8] border border-white/[0.07] transition-colors"
                   title="Alerts & Guide"
                   aria-label="Alerts & Guide"
                 >
                   <Bell className="w-3.5 h-3.5" />
                 </Link>
-                <span className="hidden sm:inline-block font-mono text-[11px] text-[#8b8988] pl-1">
+                <span className="hidden sm:inline-block font-mono text-[11px] text-[#b8b5c0] pl-1">
                   {token && isAdmin ? 'LIVE STORE TELEMETRY' : 'STORE ANALYTICS PREVIEW'}
                 </span>
               </div>
@@ -505,7 +505,7 @@ export const HomePage: React.FC = () => {
               <div className="lg:col-span-8 flex flex-col gap-4 min-h-0">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 rv-anim-stagger-2">
                   <div className="rv-card rounded-xl p-4 flex flex-col justify-between">
-                    <span className="text-xs text-[#8b8988] font-medium">
+                    <span className="text-xs text-[#b8b5c0] font-medium">
                       Revenue generated (last 30d)
                     </span>
                     <div className="flex items-baseline justify-between mt-2">
@@ -519,7 +519,7 @@ export const HomePage: React.FC = () => {
                   </div>
 
                   <div className="rv-card rounded-xl p-4 flex flex-col justify-between">
-                    <span className="text-xs text-[#8b8988] font-medium">
+                    <span className="text-xs text-[#b8b5c0] font-medium">
                       Completed checkouts
                     </span>
                     <div className="flex items-baseline justify-between mt-2">
@@ -538,7 +538,7 @@ export const HomePage: React.FC = () => {
                     <span className="text-sm font-semibold text-[#f7f7f8]">
                       Daily dynamics of sales
                     </span>
-                    <span className="font-mono text-[11px] text-[#8b8988]">30D REVENUE</span>
+                    <span className="font-mono text-[11px] text-[#b8b5c0]">30D REVENUE</span>
                   </div>
 
                   <div className="flex-1 w-full min-h-[160px]">
@@ -553,13 +553,13 @@ export const HomePage: React.FC = () => {
                         <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
                         <XAxis
                           dataKey="date"
-                          stroke="#8b8988"
+                          stroke="#b8b5c0"
                           fontSize={11}
                           tickLine={false}
                           axisLine={false}
                         />
                         <YAxis
-                          stroke="#8b8988"
+                          stroke="#b8b5c0"
                           fontSize={11}
                           tickLine={false}
                           axisLine={false}
@@ -596,13 +596,13 @@ export const HomePage: React.FC = () => {
                     <span className="text-sm font-semibold text-[#f7f7f8]">
                       {currentMonthLabel}
                     </span>
-                    <span className="font-mono text-[11px] text-[#8b8988]">MONTHLY</span>
+                    <span className="font-mono text-[11px] text-[#b8b5c0]">MONTHLY</span>
                   </div>
-                  <p className="text-xs text-[#8b8988] mt-0.5">Start date–Now (30-day summary)</p>
+                  <p className="text-xs text-[#b8b5c0] mt-0.5">Start date–Now (30-day summary)</p>
 
                   <div className="mt-4 space-y-3">
                     <div className="flex items-center justify-between text-xs py-2 border-b border-white/[0.06]">
-                      <span className="text-[#8b8988]">Total invoices</span>
+                      <span className="text-[#b8b5c0]">Total invoices</span>
                       <div className="flex items-center space-x-2">
                         <span className="font-mono font-semibold text-[#f7f7f8] tabular-nums">
                           {totalCheckoutsLabel}
@@ -612,14 +612,14 @@ export const HomePage: React.FC = () => {
                     </div>
 
                     <div className="flex items-center justify-between text-xs py-2 border-b border-white/[0.06]">
-                      <span className="text-[#8b8988]">Avg. basket value</span>
+                      <span className="text-[#b8b5c0]">Avg. basket value</span>
                       <span className="font-mono font-semibold text-[#f7f7f8] tabular-nums">
                         {avgBasketLabel}
                       </span>
                     </div>
 
                     <div className="flex items-center justify-between text-xs py-2">
-                      <span className="text-[#8b8988]">Stock alerts</span>
+                      <span className="text-[#b8b5c0]">Stock alerts</span>
                       <span
                         className={`font-mono font-semibold tabular-nums ${
                           lowStockAlerts.length > 0 ? 'text-[#f03b2a]' : 'text-[#45b558]'
@@ -631,7 +631,7 @@ export const HomePage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-white/[0.07] flex items-center justify-between text-xs text-[#8b8988]">
+                <div className="mt-4 pt-3 border-t border-white/[0.07] flex items-center justify-between text-xs text-[#b8b5c0]">
                   <span>Modules: Vision POS · Inventory</span>
                   <Link
                     to="/cashier"

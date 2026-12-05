@@ -44,11 +44,11 @@ export const ProductPickerModal: React.FC<ProductPickerModalProps> = ({
         <div className="p-4 border-b border-white/[0.08] flex items-center justify-between">
           <div>
             <h3 className="text-base font-bold text-[#f7f7f8]">{title}</h3>
-            <p className="text-xs text-[#8b8988] mt-0.5">{subtitle}</p>
+            <p className="text-xs text-[#b8b5c0] mt-0.5">{subtitle}</p>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-full text-[#8b8988] hover:text-[#f7f7f8] hover:bg-white/[0.06] transition-colors"
+            className="p-1.5 rounded-full text-[#b8b5c0] hover:text-[#f7f7f8] hover:bg-white/[0.06] transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -57,14 +57,14 @@ export const ProductPickerModal: React.FC<ProductPickerModalProps> = ({
         {/* Search input */}
         <div className="p-3 border-b border-white/[0.08] bg-black/40">
           <div className="relative">
-            <Search className="w-4 h-4 text-[#8b8988] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#b8b5c0] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               autoFocus
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by product name, SKU, or category..."
-              className="w-full pl-9 pr-4 py-2 bg-[#120d1d] border border-white/15 rounded-xl text-xs text-[#f7f7f8] placeholder-[#8b8988] focus:outline-none focus:border-[#9312ff] transition-colors"
+              className="w-full pl-9 pr-4 py-2 bg-[#120d1d] border border-white/15 rounded-xl text-xs text-[#f7f7f8] placeholder-[#b8b5c0] focus:outline-none focus:border-[#9312ff] transition-colors"
             />
           </div>
         </div>
@@ -72,7 +72,7 @@ export const ProductPickerModal: React.FC<ProductPickerModalProps> = ({
         {/* Product Catalog List */}
         <div className="flex-1 overflow-y-auto p-3 space-y-2">
           {filteredCatalog.length === 0 ? (
-            <div className="p-8 text-center text-slate-500 text-xs">
+            <div className="p-8 text-center text-[#a5a2b0] text-xs">
               No products found matching "{searchQuery}"
             </div>
           ) : (
@@ -104,8 +104,8 @@ export const ProductPickerModal: React.FC<ProductPickerModalProps> = ({
                         </span>
                       )}
                     </div>
-                    <div className="flex items-center space-x-2 text-[11px] text-slate-400 mt-1">
-                      <span className="font-mono text-slate-500">{product.sku}</span>
+                    <div className="flex items-center space-x-2 text-[11px] text-[#c4c1cc] mt-1">
+                      <span className="font-mono text-[#a5a2b0]">{product.sku}</span>
                       <span>•</span>
                       <span>GST {product.gst_rate}%</span>
                       <span>•</span>

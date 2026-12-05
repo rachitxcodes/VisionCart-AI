@@ -4,10 +4,10 @@
 
 :root {
   --rv-bg: #000000;
-  --rv-surface: rgba(11, 8, 17, 0.9);
-  --rv-surface-solid: #0b0811;
+  --rv-surface: rgba(14, 11, 22, 0.94);
+  --rv-surface-solid: #0e0b16;
   --rv-text: #f7f7f8;
-  --rv-muted: #8b8988;
+  --rv-muted: #b8b5c0;
   --rv-violet: #9312ff;
   --rv-violet-bright: #a020ff;
   --rv-violet-deep: #7a1cf8;
@@ -30,18 +30,18 @@ body {
 
 /* Architectural Dark Glass Surface */
 .rv-glass {
-  background: linear-gradient(180deg, rgba(16, 12, 24, 0.92) 0%, rgba(7, 6, 11, 0.97) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: linear-gradient(180deg, rgba(18, 14, 28, 0.95) 0%, rgba(9, 7, 14, 0.98) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
   box-shadow:
     0 24px 72px rgba(0, 0, 0, 0.85),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .rv-card {
-  background: rgba(15, 11, 22, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(18, 14, 28, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.11);
 }
 
 /* Crisp Violet Edge Highlight along top border */

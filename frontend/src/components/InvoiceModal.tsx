@@ -47,7 +47,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ invoice, isOpen, onC
           </div>
           <button
             onClick={onClose}
-            className="text-[#8b8988] hover:text-[#f7f7f8] p-2 rounded-full bg-white/[0.04] hover:bg-white/[0.08] transition-colors"
+            className="text-[#b8b5c0] hover:text-[#f7f7f8] p-2 rounded-full bg-white/[0.04] hover:bg-white/[0.08] transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -58,21 +58,21 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ invoice, isOpen, onC
           {/* Summary Banner */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-950/80 p-4 rounded-xl border border-slate-800">
             <div>
-              <span className="text-[11px] text-slate-400 uppercase tracking-wider block">Status</span>
+              <span className="text-[11px] text-[#c4c1cc] uppercase tracking-wider block">Status</span>
               <span className="text-xs font-bold text-emerald-400 uppercase">{invoice.status}</span>
             </div>
             <div>
-              <span className="text-[11px] text-slate-400 uppercase tracking-wider block">Date</span>
+              <span className="text-[11px] text-[#c4c1cc] uppercase tracking-wider block">Date</span>
               <span className="text-xs text-slate-200">
                 {new Date(invoice.created_at).toLocaleDateString()}
               </span>
             </div>
             <div>
-              <span className="text-[11px] text-slate-400 uppercase tracking-wider block">Cashier ID</span>
+              <span className="text-[11px] text-[#c4c1cc] uppercase tracking-wider block">Cashier ID</span>
               <span className="text-xs text-slate-200">#{invoice.cashier_id}</span>
             </div>
             <div>
-              <span className="text-[11px] text-slate-400 uppercase tracking-wider block">Total Amount</span>
+              <span className="text-[11px] text-[#c4c1cc] uppercase tracking-wider block">Total Amount</span>
               <span className="text-base font-bold text-emerald-400">
                 {formatRupees(invoice.total_paise)}
               </span>
@@ -81,12 +81,12 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ invoice, isOpen, onC
 
           {/* Line Items Table */}
           <div>
-            <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+            <h3 className="text-xs font-semibold text-[#c4c1cc] uppercase tracking-wider mb-2">
               Purchased Line Items
             </h3>
             <div className="border border-slate-800 rounded-xl overflow-hidden">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-800/50 text-slate-400 uppercase font-mono text-[10px]">
+                <thead className="bg-slate-800/50 text-[#c4c1cc] uppercase font-mono text-[10px]">
                   <tr>
                     <th className="p-3">Item</th>
                     <th className="p-3 text-right">Price</th>
@@ -101,11 +101,11 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ invoice, isOpen, onC
                     <tr key={item.id} className="hover:bg-slate-800/30">
                       <td className="p-3">
                         <span className="font-semibold text-white block">{item.product_name}</span>
-                        <span className="text-[10px] text-slate-500 font-mono">{item.product_sku}</span>
+                        <span className="text-[10px] text-[#a5a2b0] font-mono">{item.product_sku}</span>
                       </td>
                       <td className="p-3 text-right">{formatRupees(item.unit_price_paise)}</td>
                       <td className="p-3 text-center font-bold">{item.quantity}</td>
-                      <td className="p-3 text-center text-slate-400">{item.gst_rate}%</td>
+                      <td className="p-3 text-center text-[#c4c1cc]">{item.gst_rate}%</td>
                       <td className="p-3 text-right text-slate-300">{formatRupees(item.taxable_value_paise)}</td>
                       <td className="p-3 text-right font-semibold text-white">
                         {formatRupees(item.line_total_paise)}
@@ -119,20 +119,20 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ invoice, isOpen, onC
 
           {/* Tax Calculation Breakdown */}
           <div className="bg-slate-950/60 rounded-xl p-4 border border-slate-800 space-y-2 text-xs">
-            <div className="flex justify-between text-slate-400">
+            <div className="flex justify-between text-[#c4c1cc]">
               <span>Taxable Value (Subtotal)</span>
               <span>{formatRupees(invoice.subtotal_paise)}</span>
             </div>
-            <div className="flex justify-between text-slate-400">
+            <div className="flex justify-between text-[#c4c1cc]">
               <span>Central GST (CGST)</span>
               <span>{formatRupees(invoice.cgst_paise)}</span>
             </div>
-            <div className="flex justify-between text-slate-400">
+            <div className="flex justify-between text-[#c4c1cc]">
               <span>State GST (SGST)</span>
               <span>{formatRupees(invoice.sgst_paise)}</span>
             </div>
             {invoice.rounding_paise !== 0 && (
-              <div className="flex justify-between text-slate-400">
+              <div className="flex justify-between text-[#c4c1cc]">
                 <span>Rounding Adjustment</span>
                 <span>{formatRupees(invoice.rounding_paise)}</span>
               </div>

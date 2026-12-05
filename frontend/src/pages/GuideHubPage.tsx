@@ -316,21 +316,21 @@ export const GuideHubPage: React.FC = () => {
   return (
     <div className="w-full px-4 sm:px-6 lg:px-8 py-6 space-y-10 text-[#f7f7f8]">
       {/* Header Banner */}
-      <div className="text-center space-y-3">
-        <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#9312ff]/15 border border-[#9312ff]/35 text-[#d8b4fe] text-xs font-semibold">
+      <div className="text-center space-y-3 bg-black/55 backdrop-blur-md border border-white/10 rounded-2xl p-6">
+        <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#9312ff]/20 border border-[#9312ff]/45 text-[#e2c6ff] text-xs font-semibold">
           <BookOpen className="w-3.5 h-3.5" />
           <span>VisionCart AI Help Center</span>
         </div>
         <h1 className="rv-display-font text-3xl sm:text-4xl font-bold tracking-tight text-[#f7f7f8]">
           Guide Hub
         </h1>
-        <p className="text-sm text-[#8b8988] max-w-xl mx-auto">
+        <p className="text-sm text-[#c4c1cc] max-w-xl mx-auto">
           Learn VisionCart in minutes • Simple, step-by-step instructions for cashiers and store administrators
         </p>
 
         {/* Live Search Bar */}
         <div className="max-w-md mx-auto mt-4 relative">
-          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#8b8988]">
+          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#b8b5c0]">
             <Search className="w-4 h-4" />
           </div>
           <input
@@ -338,7 +338,7 @@ export const GuideHubPage: React.FC = () => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search guides, answers, or troubleshooting topics..."
-            className="w-full bg-[#0e0a18] border border-white/15 rounded-full pl-10 pr-4 py-2.5 text-xs text-[#f7f7f8] placeholder-[#8b8988] focus:outline-none focus:border-[#9312ff]"
+            className="w-full bg-[#0e0a18] border border-white/20 rounded-full pl-10 pr-4 py-2.5 text-sm text-[#f7f7f8] placeholder-[#a5a2b0] focus:outline-none focus:border-[#9312ff]"
           />
         </div>
       </div>
@@ -353,13 +353,13 @@ export const GuideHubPage: React.FC = () => {
           {featureCardsWithIcons.map((feat, idx) => (
             <div
               key={idx}
-              className="rv-glass rounded-[14px] p-4 hover:border-[#9312ff]/45 transition-colors"
+              className="rv-glass rounded-[14px] p-5 hover:border-[#9312ff]/50 transition-colors"
             >
-              <div className="w-9 h-9 rounded-xl bg-black/70 flex items-center justify-center border border-white/10 mb-3">
+              <div className="w-9 h-9 rounded-xl bg-black/70 flex items-center justify-center border border-white/15 mb-3">
                 {feat.icon}
               </div>
-              <h3 className="text-sm font-semibold text-[#f7f7f8] mb-1">{feat.title}</h3>
-              <p className="text-xs text-[#8b8988] leading-relaxed">{feat.desc}</p>
+              <h3 className="text-sm font-semibold text-[#f7f7f8] mb-1.5">{feat.title}</h3>
+              <p className="text-[13px] text-[#c4c1cc] leading-relaxed">{feat.desc}</p>
             </div>
           ))}
         </div>
@@ -373,7 +373,7 @@ export const GuideHubPage: React.FC = () => {
               <CheckCircle2 className="w-5 h-5 text-emerald-400" />
               <span>Step-by-Step How-To Guides</span>
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[#c4c1cc]">
               Ordered for your role: <span className="font-semibold text-indigo-400">{user?.role || 'User'}</span>
             </p>
           </div>
@@ -385,7 +385,7 @@ export const GuideHubPage: React.FC = () => {
               className={`px-3.5 py-1 rounded-full text-xs font-medium transition-colors ${
                 selectedAudience === 'all'
                   ? 'rv-btn-primary text-white'
-                  : 'text-[#8b8988] hover:text-[#f7f7f8]'
+                  : 'text-[#b8b5c0] hover:text-[#f7f7f8]'
               }`}
             >
               All Guides
@@ -395,7 +395,7 @@ export const GuideHubPage: React.FC = () => {
               className={`px-3.5 py-1 rounded-full text-xs font-medium transition-colors ${
                 selectedAudience === 'cashier'
                   ? 'rv-btn-primary text-white'
-                  : 'text-[#8b8988] hover:text-[#f7f7f8]'
+                  : 'text-[#b8b5c0] hover:text-[#f7f7f8]'
               }`}
             >
               Cashier Station
@@ -405,7 +405,7 @@ export const GuideHubPage: React.FC = () => {
               className={`px-3.5 py-1 rounded-full text-xs font-medium transition-colors ${
                 selectedAudience === 'admin'
                   ? 'rv-btn-primary text-white'
-                  : 'text-[#8b8988] hover:text-[#f7f7f8]'
+                  : 'text-[#b8b5c0] hover:text-[#f7f7f8]'
               }`}
             >
               Store Admin
@@ -433,7 +433,7 @@ export const GuideHubPage: React.FC = () => {
                   >
                     {guide.audience}
                   </span>
-                  <span className="text-[11px] font-mono text-slate-500">#{guide.id}</span>
+                  <span className="text-[11px] font-mono text-[#a5a2b0]">#{guide.id}</span>
                 </div>
                 <h3 className="text-sm font-bold text-white mb-3">{guide.title}</h3>
                 <ol className="space-y-2 text-xs text-slate-300">
@@ -465,7 +465,7 @@ export const GuideHubPage: React.FC = () => {
             return (
               <div
                 key={faq.id}
-                className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden transition-colors"
+                className="rv-glass rounded-xl overflow-hidden transition-colors"
               >
                 <button
                   onClick={() => toggleFaq(faq.id)}
@@ -474,13 +474,13 @@ export const GuideHubPage: React.FC = () => {
                 >
                   <span className="text-xs font-semibold text-white">{faq.question}</span>
                   {isOpen ? (
-                    <ChevronUp className="w-4 h-4 text-slate-400 flex-shrink-0" />
+                    <ChevronUp className="w-4 h-4 text-[#c4c1cc] flex-shrink-0" />
                   ) : (
-                    <ChevronDown className="w-4 h-4 text-slate-400 flex-shrink-0" />
+                    <ChevronDown className="w-4 h-4 text-[#c4c1cc] flex-shrink-0" />
                   )}
                 </button>
                 {isOpen && (
-                  <div className="p-4 pt-0 text-xs text-slate-400 leading-relaxed border-t border-slate-800/60 mt-1">
+                  <div className="p-4 pt-0 text-xs text-[#c4c1cc] leading-relaxed border-t border-slate-800/60 mt-1">
                     {faq.answer}
                   </div>
                 )}
@@ -506,7 +506,7 @@ export const GuideHubPage: React.FC = () => {
       </div>
 
       {/* Section 5: About & Project Credits */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-xs text-slate-400 space-y-3">
+      <div className="rv-glass rounded-2xl p-6 text-xs text-[#c4c1cc] space-y-3">
         <div className="flex items-center space-x-2 text-white font-bold text-sm">
           <Info className="w-4 h-4 text-indigo-400" />
           <span>About VisionCart AI</span>
@@ -517,9 +517,9 @@ export const GuideHubPage: React.FC = () => {
         <p className="font-mono text-slate-300">
           <strong>Technology Stack:</strong> React 18, Vite, Tailwind CSS, Recharts, FastAPI, SQLAlchemy 2.x, Alembic, PostgreSQL / SQLite, and Ultralytics YOLOv8.
         </p>
-        <div className="pt-2 border-t border-slate-800 flex flex-wrap items-center justify-between text-slate-500">
+        <div className="pt-2 border-t border-slate-800 flex flex-wrap items-center justify-between text-[#a5a2b0]">
           <span>VisionCart AI Version: <strong>1.0.0</strong></span>
-          <span className="font-semibold text-slate-400">
+          <span className="font-semibold text-[#c4c1cc]">
             Mini Project, 5th Semester, B.Tech CSE (AIML), GLA University
           </span>
         </div>

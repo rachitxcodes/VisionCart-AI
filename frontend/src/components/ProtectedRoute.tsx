@@ -25,7 +25,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowe
             <span className="text-2xl font-bold">403</span>
           </div>
           <h2 className="text-xl font-bold mb-2 text-[#f7f7f8]">Access Denied</h2>
-          <p className="text-[#8b8988] text-sm mb-6">
+          <p className="text-[#b8b5c0] text-sm mb-6">
             Your role (<span className="text-[#f03b2a] font-mono font-semibold">{user.role}</span>) does not have permission to view this page.
           </p>
           <a

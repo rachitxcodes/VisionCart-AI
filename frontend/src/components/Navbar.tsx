@@ -49,9 +49,6 @@ export const Navbar: React.FC = () => {
               <span className="text-lg font-semibold tracking-tight text-[#f7f7f8] block leading-none">
                 VisionCart AI
               </span>
-              <span className="block text-[10px] text-[#c77dff] font-medium tracking-wider uppercase mt-0.5">
-                Royal Violet POS
-              </span>
             </div>
           </Link>
 
@@ -67,7 +64,7 @@ export const Navbar: React.FC = () => {
                   className={`flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors ${
                     active
                       ? 'bg-[#1c152d] text-[#f7f7f8] border border-[#9312ff]/45 shadow-[0_0_12px_rgba(147,18,255,0.22)]'
-                      : 'text-[#8b8988] hover:text-[#f7f7f8]'
+                      : 'text-[#b8b5c0] hover:text-[#f7f7f8]'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -98,7 +95,7 @@ export const Navbar: React.FC = () => {
 
             <button
               onClick={handleLogout}
-              className="flex items-center space-x-1.5 text-xs text-[#8b8988] hover:text-[#f03b2a] px-3.5 py-2 rounded-full bg-[#120d1d] hover:bg-[#f03b2a]/10 border border-white/10 hover:border-[#f03b2a]/40 transition-colors"
+              className="flex items-center space-x-1.5 text-xs text-[#b8b5c0] hover:text-[#f03b2a] px-3.5 py-2 rounded-full bg-[#120d1d] hover:bg-[#f03b2a]/10 border border-white/10 hover:border-[#f03b2a]/40 transition-colors"
               title="Logout"
             >
               <LogOut className="w-3.5 h-3.5" />
@@ -129,7 +126,7 @@ export const Navbar: React.FC = () => {
                   className={`flex items-center space-x-1.5 px-3 py-2 rounded-full text-xs font-medium ${
                     active
                       ? 'bg-[#9312ff]/25 text-white border border-[#9312ff]/45'
-                      : 'bg-[#120d1d] text-[#8b8988] hover:text-white border border-white/[0.07]'
+                      : 'bg-[#120d1d] text-[#b8b5c0] hover:text-white border border-white/[0.07]'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />

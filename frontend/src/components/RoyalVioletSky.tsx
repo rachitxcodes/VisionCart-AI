@@ -255,7 +255,7 @@ export const RoyalVioletBackdrop: React.FC<{ subtleRim?: boolean }> = ({ subtleR
     <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
       <StarfieldCanvas />
       {subtleRim && (
-        <PlanetRimCanvas className="absolute top-0 left-0 w-full h-[320px] opacity-45" />
+        <PlanetRimCanvas className="absolute top-0 left-0 w-full h-[280px] opacity-20" />
       )}
     </div>
   );

@@ -148,7 +148,7 @@ export const AdminCorrectionsPage: React.FC = () => {
             <ShieldCheck className="w-6 h-6 text-[#c77dff]" />
             <h1 className="rv-display-font text-2xl sm:text-3xl font-bold tracking-tight text-[#f7f7f8]">Detection Corrections</h1>
           </div>
-          <p className="text-xs text-[#8b8988] mt-1">
+          <p className="text-xs text-[#b8b5c0] mt-1">
             Review cashier corrections, inspect model confusion patterns, and export annotated datasets for YOLO retraining.
           </p>
         </div>
@@ -158,7 +158,7 @@ export const AdminCorrectionsPage: React.FC = () => {
           <button
             onClick={() => loadData()}
             disabled={isLoading}
-            className="p-2 rounded-full bg-[#0e0a18] hover:bg-[#191229] text-[#8b8988] hover:text-[#f7f7f8] border border-white/10 transition-colors"
+            className="p-2 rounded-full bg-[#0e0a18] hover:bg-[#191229] text-[#b8b5c0] hover:text-[#f7f7f8] border border-white/10 transition-colors"
             title="Refresh corrections"
           >
             <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
@@ -177,53 +177,53 @@ export const AdminCorrectionsPage: React.FC = () => {
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="rv-glass rounded-[14px] p-4">
-          <div className="flex items-center justify-between text-xs text-[#8b8988] font-medium">
+          <div className="flex items-center justify-between text-xs text-[#b8b5c0] font-medium">
             <span>Total Corrections</span>
             <ShieldCheck className="w-4 h-4 text-[#c77dff]" />
           </div>
           <p className="text-2xl font-bold text-[#f7f7f8] mt-2">
             {stats ? stats.total : '—'}
           </p>
-          <p className="text-[11px] text-[#8b8988] mt-1">All logged cashier interventions</p>
+          <p className="text-[11px] text-[#b8b5c0] mt-1">All logged cashier interventions</p>
         </div>
 
         <div className="rv-glass rounded-[14px] p-4">
-          <div className="flex items-center justify-between text-xs text-[#8b8988] font-medium">
+          <div className="flex items-center justify-between text-xs text-[#b8b5c0] font-medium">
             <span>Wrong Items Swapped</span>
             <AlertCircle className="w-4 h-4 text-[#c77dff]" />
           </div>
           <p className="text-2xl font-bold text-[#c77dff] mt-2">
             {stats ? stats.by_type.wrong_item : '—'}
           </p>
-          <p className="text-[11px] text-[#8b8988] mt-1">Model misclassified a known item</p>
+          <p className="text-[11px] text-[#b8b5c0] mt-1">Model misclassified a known item</p>
         </div>
 
         <div className="rv-glass rounded-[14px] p-4">
-          <div className="flex items-center justify-between text-xs text-[#8b8988] font-medium">
+          <div className="flex items-center justify-between text-xs text-[#b8b5c0] font-medium">
             <span>Unknown Items Added</span>
             <HelpCircle className="w-4 h-4 text-[#45b558]" />
           </div>
           <p className="text-2xl font-bold text-[#45b558] mt-2">
             {stats ? stats.by_type.unknown_item : '—'}
           </p>
-          <p className="text-[11px] text-[#8b8988] mt-1">New or unmapped objects detected</p>
+          <p className="text-[11px] text-[#b8b5c0] mt-1">New or unmapped objects detected</p>
         </div>
 
         <div className="rv-glass rounded-[14px] p-4">
-          <div className="flex items-center justify-between text-xs text-[#8b8988] font-medium">
+          <div className="flex items-center justify-between text-xs text-[#b8b5c0] font-medium">
             <span>False Positives</span>
             <XCircle className="w-4 h-4 text-[#f03b2a]" />
           </div>
           <p className="text-2xl font-bold text-[#f03b2a] mt-2">
             {stats ? stats.by_type.false_positive : '—'}
           </p>
-          <p className="text-[11px] text-[#8b8988] mt-1">Non-product objects dismissed</p>
+          <p className="text-[11px] text-[#b8b5c0] mt-1">Non-product objects dismissed</p>
         </div>
       </div>
 
       {/* Top Confusions Widget */}
       {stats && stats.top_confusions.length > 0 && (
-        <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 shadow-xl">
+        <div className="rv-glass rounded-2xl p-5 shadow-xl">
           <h3 className="text-xs font-bold text-white uppercase tracking-wider mb-3">
             Top Model Confusion Pairs
           </h3>
@@ -235,7 +235,7 @@ export const AdminCorrectionsPage: React.FC = () => {
               >
                 <div className="flex items-center space-x-2 truncate">
                   <span className="font-mono text-rose-400">{c.predicted_class}</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-slate-500 flex-shrink-0" />
+                  <ArrowRight className="w-3.5 h-3.5 text-[#a5a2b0] flex-shrink-0" />
                   <span className="font-mono text-emerald-400 font-semibold">{c.corrected_label}</span>
                 </div>
                 <span className="ml-2 px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
@@ -260,7 +260,7 @@ export const AdminCorrectionsPage: React.FC = () => {
               className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors ${
                 typeFilter === t
                   ? 'rv-btn-primary text-white'
-                  : 'bg-white/[0.04] text-[#8b8988] hover:text-[#f7f7f8] hover:bg-white/[0.08]'
+                  : 'bg-white/[0.04] text-[#b8b5c0] hover:text-[#f7f7f8] hover:bg-white/[0.08]'
               }`}
             >
               {t === 'all'
@@ -276,7 +276,7 @@ export const AdminCorrectionsPage: React.FC = () => {
 
         {/* Search */}
         <div className="relative">
-          <Search className="w-3.5 h-3.5 text-[#8b8988] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-[#b8b5c0] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={labelSearch}
@@ -285,7 +285,7 @@ export const AdminCorrectionsPage: React.FC = () => {
               setPage(0);
             }}
             placeholder="Search by label..."
-            className="pl-8 pr-3 py-1.5 bg-black/60 border border-white/15 rounded-xl text-xs text-[#f7f7f8] placeholder-[#8b8988] focus:outline-none focus:border-[#9312ff]"
+            className="pl-8 pr-3 py-1.5 bg-black/60 border border-white/15 rounded-xl text-xs text-[#f7f7f8] placeholder-[#b8b5c0] focus:outline-none focus:border-[#9312ff]"
           />
         </div>
       </div>
@@ -295,7 +295,7 @@ export const AdminCorrectionsPage: React.FC = () => {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-slate-950/60 border-b border-slate-800 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+              <tr className="bg-slate-950/60 border-b border-slate-800 text-[11px] font-semibold text-[#c4c1cc] uppercase tracking-wider">
                 <th className="p-3">Thumbnail</th>
                 <th className="p-3">Logged At</th>
                 <th className="p-3">Cashier</th>
@@ -308,7 +308,7 @@ export const AdminCorrectionsPage: React.FC = () => {
             <tbody className="divide-y divide-slate-800/60 text-xs">
               {corrections.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="p-8 text-center text-slate-500">
+                  <td colSpan={7} className="p-8 text-center text-[#a5a2b0]">
                     No corrections recorded yet. Cashier corrections will appear here in real-time.
                   </td>
                 </tr>
@@ -330,7 +330,7 @@ export const AdminCorrectionsPage: React.FC = () => {
                       </button>
                     </td>
 
-                    <td className="p-3 font-mono text-slate-400">{formatTimestamp(corr.created_at)}</td>
+                    <td className="p-3 font-mono text-[#c4c1cc]">{formatTimestamp(corr.created_at)}</td>
                     <td className="p-3 text-slate-300 font-medium">{corr.cashier_name || 'Cashier'}</td>
 
                     {/* Correction type badge */}
@@ -358,13 +358,13 @@ export const AdminCorrectionsPage: React.FC = () => {
                         <div className="flex items-center space-x-1.5">
                           <span className="text-white">{corr.predicted_class}</span>
                           {corr.predicted_conf && (
-                            <span className="text-slate-500 text-[10px]">
+                            <span className="text-[#a5a2b0] text-[10px]">
                               ({(corr.predicted_conf * 100).toFixed(0)}%)
                             </span>
                           )}
                         </div>
                       ) : (
-                        <span className="text-slate-500">—</span>
+                        <span className="text-[#a5a2b0]">—</span>
                       )}
                     </td>
 
@@ -378,7 +378,7 @@ export const AdminCorrectionsPage: React.FC = () => {
                           </span>
                         </div>
                       ) : (
-                        <span className="text-slate-500">—</span>
+                        <span className="text-[#a5a2b0]">—</span>
                       )}
                     </td>
 
@@ -386,7 +386,7 @@ export const AdminCorrectionsPage: React.FC = () => {
                     <td className="p-3 text-right">
                       <button
                         onClick={() => setDeleteConfirmId(corr.id)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-950/40 transition-colors"
+                        className="p-1.5 rounded-lg text-[#c4c1cc] hover:text-rose-400 hover:bg-rose-950/40 transition-colors"
                         title="Delete correction"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -401,7 +401,7 @@ export const AdminCorrectionsPage: React.FC = () => {
 
         {/* Pagination Footer */}
         {totalPages > 1 && (
-          <div className="p-3 bg-slate-950/60 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+          <div className="p-3 bg-slate-950/60 border-t border-slate-800 flex items-center justify-between text-xs text-[#c4c1cc]">
             <span>
               Showing {page * pageSize + 1}–{Math.min((page + 1) * pageSize, totalCount)} of {totalCount}
             </span>
@@ -429,7 +429,7 @@ export const AdminCorrectionsPage: React.FC = () => {
       </div>
 
       {/* Dataset & Privacy Note */}
-      <div className="bg-slate-900/40 border border-slate-800/80 rounded-xl p-3 text-xs text-slate-400 flex items-start space-x-2.5">
+      <div className="bg-slate-900/40 border border-slate-800/80 rounded-xl p-3 text-xs text-[#c4c1cc] flex items-start space-x-2.5">
         <Info className="w-4 h-4 text-indigo-400 flex-shrink-0 mt-0.5" />
         <div className="leading-relaxed">
           <span className="font-semibold text-slate-300">Privacy & Dataset Storage:</span> Captured frames and correction annotations are stored strictly on local disk under <code className="text-indigo-300">backend/data/corrections/</code>. They are never sent to external cloud APIs and can be purged anytime.
@@ -444,13 +444,13 @@ export const AdminCorrectionsPage: React.FC = () => {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden max-w-2xl w-full shadow-2xl"
+            className="rv-glass rounded-2xl overflow-hidden max-w-2xl w-full shadow-2xl"
           >
             <div className="p-3 border-b border-slate-800 flex items-center justify-between text-xs">
               <span className="font-bold text-white">Full Resolution Frame</span>
               <button
                 onClick={() => setSelectedImageModal(null)}
-                className="text-slate-400 hover:text-white"
+                className="text-[#c4c1cc] hover:text-white"
               >
                 ✕
               </button>
@@ -469,7 +469,7 @@ export const AdminCorrectionsPage: React.FC = () => {
       {/* Delete Confirmation Modal */}
       {deleteConfirmId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 max-w-sm w-full shadow-2xl">
+          <div className="rv-glass rounded-2xl p-6 max-w-sm w-full shadow-2xl">
             <h3 className="text-base font-bold text-white">Delete correction record?</h3>
             <p className="text-xs text-slate-300 mt-2 leading-relaxed">
               This will permanently delete this correction record and its stored frame from local disk.

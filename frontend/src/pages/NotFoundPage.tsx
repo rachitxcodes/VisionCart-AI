@@ -13,7 +13,7 @@ export const NotFoundPage: React.FC = () => {
         </div>
         <h1 className="rv-display-font text-3xl font-bold text-[#f7f7f8] mb-2">404</h1>
         <p className="text-sm font-semibold text-[#f7f7f8] mb-1">Page Not Found</p>
-        <p className="text-xs text-[#8b8988] mb-6">
+        <p className="text-xs text-[#b8b5c0] mb-6">
           The requested route does not exist in VisionCart AI.
         </p>
         <Link

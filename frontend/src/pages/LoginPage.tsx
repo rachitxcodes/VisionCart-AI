@@ -104,7 +104,7 @@ export const LoginPage: React.FC = () => {
       <div className="relative z-10 sm:mx-auto sm:w-full sm:max-w-md text-center px-4">
         <Link
           to="/"
-          className="inline-flex items-center space-x-1.5 text-xs text-[#8b8988] hover:text-[#f7f7f8] mb-5 transition-colors"
+          className="inline-flex items-center space-x-1.5 text-xs text-[#b8b5c0] hover:text-[#f7f7f8] mb-5 transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Overview</span>
@@ -118,7 +118,7 @@ export const LoginPage: React.FC = () => {
         <h1 className="rv-display-font text-3xl font-bold tracking-tight text-[#f7f7f8]">
           <span className="rv-violet-text">VisionCart</span> AI
         </h1>
-        <p className="mt-1.5 font-mono text-[11px] text-[#8b8988] tracking-wider uppercase">
+        <p className="mt-1.5 font-mono text-[11px] text-[#b8b5c0] tracking-wider uppercase">
           Retail Vision Checkout & Inventory Access
         </p>
       </div>
@@ -141,7 +141,7 @@ export const LoginPage: React.FC = () => {
               className={`py-2 rounded-full text-xs font-semibold flex items-center justify-center space-x-1.5 transition-all ${
                 mode === 'login'
                   ? 'rv-btn-primary text-white'
-                  : 'text-[#8b8988] hover:text-[#f7f7f8]'
+                  : 'text-[#b8b5c0] hover:text-[#f7f7f8]'
               }`}
             >
               <LogIn className="w-3.5 h-3.5" />
@@ -153,7 +153,7 @@ export const LoginPage: React.FC = () => {
               className={`py-2 rounded-full text-xs font-semibold flex items-center justify-center space-x-1.5 transition-all ${
                 mode === 'register'
                   ? 'rv-btn-primary text-white'
-                  : 'text-[#8b8988] hover:text-[#f7f7f8]'
+                  : 'text-[#b8b5c0] hover:text-[#f7f7f8]'
               }`}
             >
               <UserPlus className="w-3.5 h-3.5" />
@@ -175,7 +175,7 @@ export const LoginPage: React.FC = () => {
                   Full Name
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#8b8988]">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#b8b5c0]">
                     <UserIcon className="w-4 h-4" />
                   </div>
                   <input
@@ -185,7 +185,7 @@ export const LoginPage: React.FC = () => {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Alex Vyas"
-                    className="w-full bg-[#0a0710] border border-white/15 rounded-xl pl-9 pr-3 py-2.5 text-xs text-[#f7f7f8] placeholder-[#8b8988] focus:outline-none focus:border-[#9312ff] transition-colors"
+                    className="w-full bg-[#0a0710] border border-white/15 rounded-xl pl-9 pr-3 py-2.5 text-xs text-[#f7f7f8] placeholder-[#b8b5c0] focus:outline-none focus:border-[#9312ff] transition-colors"
                   />
                 </div>
               </div>
@@ -196,7 +196,7 @@ export const LoginPage: React.FC = () => {
                 Email Address
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#8b8988]">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#b8b5c0]">
                   <Mail className="w-4 h-4" />
                 </div>
                 <input
@@ -205,7 +205,7 @@ export const LoginPage: React.FC = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="staff@visioncart.ai"
-                  className="w-full bg-[#0a0710] border border-white/15 rounded-xl pl-9 pr-3 py-2.5 text-xs text-[#f7f7f8] placeholder-[#8b8988] focus:outline-none focus:border-[#9312ff] transition-colors"
+                  className="w-full bg-[#0a0710] border border-white/15 rounded-xl pl-9 pr-3 py-2.5 text-xs text-[#f7f7f8] placeholder-[#b8b5c0] focus:outline-none focus:border-[#9312ff] transition-colors"
                 />
               </div>
             </div>
@@ -215,7 +215,7 @@ export const LoginPage: React.FC = () => {
                 Password
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#8b8988]">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#b8b5c0]">
                   <KeyRound className="w-4 h-4" />
                 </div>
                 <input
@@ -225,13 +225,13 @@ export const LoginPage: React.FC = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={mode === 'register' ? 'Minimum 6 characters' : '••••••••'}
-                  className="w-full bg-[#0a0710] border border-white/15 rounded-xl pl-9 pr-10 py-2.5 text-xs text-[#f7f7f8] placeholder-[#8b8988] focus:outline-none focus:border-[#9312ff] transition-colors"
+                  className="w-full bg-[#0a0710] border border-white/15 rounded-xl pl-9 pr-10 py-2.5 text-xs text-[#f7f7f8] placeholder-[#b8b5c0] focus:outline-none focus:border-[#9312ff] transition-colors"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#8b8988] hover:text-[#f7f7f8] transition-colors"
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#b8b5c0] hover:text-[#f7f7f8] transition-colors"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -251,18 +251,18 @@ export const LoginPage: React.FC = () => {
                     className={`p-3 rounded-xl border text-left transition-all ${
                       selectedRole === 'CASHIER'
                         ? 'bg-[#45b558]/15 border-[#45b558] text-[#f7f7f8] shadow-[0_0_16px_rgba(69,181,88,0.2)]'
-                        : 'bg-[#0a0710] border-white/12 text-[#8b8988] hover:border-white/25 hover:text-[#f7f7f8]'
+                        : 'bg-[#0a0710] border-white/12 text-[#b8b5c0] hover:border-white/25 hover:text-[#f7f7f8]'
                     }`}
                   >
                     <div className="flex items-center space-x-1.5 font-semibold text-xs">
                       <UserCheck
                         className={`w-4 h-4 ${
-                          selectedRole === 'CASHIER' ? 'text-[#45b558]' : 'text-[#8b8988]'
+                          selectedRole === 'CASHIER' ? 'text-[#45b558]' : 'text-[#b8b5c0]'
                         }`}
                       />
                       <span>Cashier</span>
                     </div>
-                    <p className="text-[10px] text-[#8b8988] mt-1 leading-snug">
+                    <p className="text-[10px] text-[#b8b5c0] mt-1 leading-snug">
                       Live counter POS, scanning & GST billing
                     </p>
                   </button>
@@ -273,18 +273,18 @@ export const LoginPage: React.FC = () => {
                     className={`p-3 rounded-xl border text-left transition-all ${
                       selectedRole === 'ADMIN'
                         ? 'bg-[#9312ff]/20 border-[#9312ff] text-[#f7f7f8] shadow-[0_0_16px_rgba(147,18,255,0.28)]'
-                        : 'bg-[#0a0710] border-white/12 text-[#8b8988] hover:border-white/25 hover:text-[#f7f7f8]'
+                        : 'bg-[#0a0710] border-white/12 text-[#b8b5c0] hover:border-white/25 hover:text-[#f7f7f8]'
                     }`}
                   >
                     <div className="flex items-center space-x-1.5 font-semibold text-xs">
                       <ShieldCheck
                         className={`w-4 h-4 ${
-                          selectedRole === 'ADMIN' ? 'text-[#c77dff]' : 'text-[#8b8988]'
+                          selectedRole === 'ADMIN' ? 'text-[#c77dff]' : 'text-[#b8b5c0]'
                         }`}
                       />
                       <span>Admin</span>
                     </div>
-                    <p className="text-[10px] text-[#8b8988] mt-1 leading-snug">
+                    <p className="text-[10px] text-[#b8b5c0] mt-1 leading-snug">
                       Analytics, inventory CRUD, corrections & POS
                     </p>
                   </button>
@@ -318,7 +318,7 @@ export const LoginPage: React.FC = () => {
           {/* Optional Demo Quick-Fill (development / explicitly enabled only) */}
           {showDemoLogin && (
             <div className="mt-6 pt-5 border-t border-white/[0.08]">
-              <span className="block text-[10px] font-mono text-[#8b8988] uppercase tracking-wider text-center mb-2.5">
+              <span className="block text-[10px] font-mono text-[#b8b5c0] uppercase tracking-wider text-center mb-2.5">
                 Quick Demo Access
               </span>
               <div className="grid grid-cols-2 gap-2.5">
@@ -331,7 +331,7 @@ export const LoginPage: React.FC = () => {
                     <ShieldCheck className="w-3.5 h-3.5" />
                     <span>Admin Demo</span>
                   </div>
-                  <span className="text-[10px] text-[#8b8988]">admin@visioncart.local</span>
+                  <span className="text-[10px] text-[#b8b5c0]">admin@visioncart.local</span>
                 </button>
 
                 <button
@@ -343,7 +343,7 @@ export const LoginPage: React.FC = () => {
                     <UserCheck className="w-3.5 h-3.5" />
                     <span>Cashier Demo</span>
                   </div>
-                  <span className="text-[10px] text-[#8b8988]">cashier@visioncart.local</span>
+                  <span className="text-[10px] text-[#b8b5c0]">cashier@visioncart.local</span>
                 </button>
               </div>
             </div>

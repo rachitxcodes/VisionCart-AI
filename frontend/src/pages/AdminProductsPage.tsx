@@ -199,12 +199,12 @@ export const AdminProductsPage: React.FC = () => {
             <Link
               to="/guide#guide-6"
               title="View Product & Inventory Guide"
-              className="p-1.5 rounded-full text-[#8b8988] hover:text-[#c77dff] hover:bg-white/[0.06] transition-colors"
+              className="p-1.5 rounded-full text-[#b8b5c0] hover:text-[#c77dff] hover:bg-white/[0.06] transition-colors"
             >
               <HelpCircle className="w-5 h-5" />
             </Link>
           </div>
-          <p className="text-xs text-[#8b8988] mt-1">
+          <p className="text-xs text-[#b8b5c0] mt-1">
             Manage SKUs, prices, GST tax rates, inventory levels, and YOLO detector class mappings
           </p>
         </div>
@@ -235,7 +235,7 @@ export const AdminProductsPage: React.FC = () => {
       <div className="rv-glass rounded-[14px] p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
         {/* Search Input */}
         <form onSubmit={handleSearch} className="w-full sm:w-80 relative">
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#8b8988]">
+          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#b8b5c0]">
             <Search className="w-4 h-4" />
           </div>
           <input
@@ -243,7 +243,7 @@ export const AdminProductsPage: React.FC = () => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by name or SKU..."
-            className="w-full bg-black/60 border border-white/15 rounded-xl pl-9 pr-3 py-2 text-xs text-[#f7f7f8] placeholder-[#8b8988] focus:outline-none focus:border-[#9312ff]"
+            className="w-full bg-black/60 border border-white/15 rounded-xl pl-9 pr-3 py-2 text-xs text-[#f7f7f8] placeholder-[#b8b5c0] focus:outline-none focus:border-[#9312ff]"
           />
         </form>
 
@@ -256,7 +256,7 @@ export const AdminProductsPage: React.FC = () => {
               className={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${
                 (selectedCategory === '' && cat === 'All') || selectedCategory === cat
                   ? 'rv-btn-primary text-white'
-                  : 'bg-white/[0.04] text-[#8b8988] hover:text-[#f7f7f8] hover:bg-white/[0.08]'
+                  : 'bg-white/[0.04] text-[#b8b5c0] hover:text-[#f7f7f8] hover:bg-white/[0.08]'
               }`}
             >
               {cat}
@@ -269,7 +269,7 @@ export const AdminProductsPage: React.FC = () => {
       <div className="rv-glass rv-top-glow-line rounded-[14px] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-950/80 text-slate-400 uppercase font-mono text-[10px] border-b border-slate-800">
+            <thead className="bg-slate-950/80 text-[#c4c1cc] uppercase font-mono text-[10px] border-b border-slate-800">
               <tr>
                 <th className="p-4">SKU & Name</th>
                 <th className="p-4">Category</th>
@@ -284,14 +284,14 @@ export const AdminProductsPage: React.FC = () => {
             <tbody className="divide-y divide-slate-800/60 bg-slate-900/40">
               {isLoading ? (
                 <tr>
-                  <td colSpan={8} className="p-8 text-center text-slate-500">
+                  <td colSpan={8} className="p-8 text-center text-[#a5a2b0]">
                     <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-indigo-400" />
                     <span>Loading catalog...</span>
                   </td>
                 </tr>
               ) : products.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="p-8 text-center text-slate-500">
+                  <td colSpan={8} className="p-8 text-center text-[#a5a2b0]">
                     No products found matching your search.
                   </td>
                 </tr>
@@ -300,7 +300,7 @@ export const AdminProductsPage: React.FC = () => {
                   <tr key={prod.id} className="hover:bg-slate-800/30 transition-colors">
                     <td className="p-4">
                       <span className="font-semibold text-white block text-sm">{prod.name}</span>
-                      <span className="text-[11px] text-slate-500 font-mono">{prod.sku}</span>
+                      <span className="text-[11px] text-[#a5a2b0] font-mono">{prod.sku}</span>
                     </td>
                     <td className="p-4 text-slate-300">{prod.category}</td>
                     <td className="p-4 text-right font-bold text-slate-200">
@@ -322,7 +322,7 @@ export const AdminProductsPage: React.FC = () => {
                         >
                           {prod.stock} units
                         </span>
-                        <span className="text-[10px] text-slate-500">
+                        <span className="text-[10px] text-[#a5a2b0]">
                           Reorder: {prod.reorder_level}
                         </span>
                       </div>
@@ -342,7 +342,7 @@ export const AdminProductsPage: React.FC = () => {
                           Active
                         </span>
                       ) : (
-                        <span className="inline-flex items-center text-slate-500 text-[10px]">
+                        <span className="inline-flex items-center text-[#a5a2b0] text-[10px]">
                           Inactive
                         </span>
                       )}
@@ -381,7 +381,7 @@ export const AdminProductsPage: React.FC = () => {
       {/* Add / Edit Product Modal */}
       {(isAddModalOpen || isEditModalOpen) && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl">
+          <div className="rv-glass rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl">
             <div className="p-5 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
               <h3 className="font-bold text-white text-sm">
                 {isAddModalOpen ? 'Create New Catalog Product' : `Edit Product: ${activeProduct?.name}`}
@@ -391,7 +391,7 @@ export const AdminProductsPage: React.FC = () => {
                   setIsAddModalOpen(false);
                   setIsEditModalOpen(false);
                 }}
-                className="text-slate-400 hover:text-white"
+                className="text-[#c4c1cc] hover:text-white"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -406,7 +406,7 @@ export const AdminProductsPage: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-400 mb-1">SKU</label>
+                  <label className="block text-[11px] font-semibold text-[#c4c1cc] mb-1">SKU</label>
                   <input
                     type="text"
                     required
@@ -417,7 +417,7 @@ export const AdminProductsPage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-400 mb-1">Category</label>
+                  <label className="block text-[11px] font-semibold text-[#c4c1cc] mb-1">Category</label>
                   <select
                     value={formData.category || 'Fruits'}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
@@ -431,7 +431,7 @@ export const AdminProductsPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-400 mb-1">Product Name</label>
+                <label className="block text-[11px] font-semibold text-[#c4c1cc] mb-1">Product Name</label>
                 <input
                   type="text"
                   required
@@ -444,7 +444,7 @@ export const AdminProductsPage: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-400 mb-1">
+                  <label className="block text-[11px] font-semibold text-[#c4c1cc] mb-1">
                     Price in Paise (e.g. 5000 = ₹50.00)
                   </label>
                   <input
@@ -457,7 +457,7 @@ export const AdminProductsPage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-400 mb-1">GST Tax Rate (%)</label>
+                  <label className="block text-[11px] font-semibold text-[#c4c1cc] mb-1">GST Tax Rate (%)</label>
                   <select
                     value={formData.gst_rate ?? 0}
                     onChange={(e) => setFormData({ ...formData, gst_rate: Number(e.target.value) })}
@@ -472,7 +472,7 @@ export const AdminProductsPage: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-400 mb-1">Stock Units</label>
+                  <label className="block text-[11px] font-semibold text-[#c4c1cc] mb-1">Stock Units</label>
                   <input
                     type="number"
                     required
@@ -483,11 +483,11 @@ export const AdminProductsPage: React.FC = () => {
                     className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500 disabled:opacity-50"
                   />
                   {isEditModalOpen && (
-                    <span className="text-[10px] text-slate-500">Use Stock Adjustment modal to modify stock.</span>
+                    <span className="text-[10px] text-[#a5a2b0]">Use Stock Adjustment modal to modify stock.</span>
                   )}
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-400 mb-1">Reorder Level</label>
+                  <label className="block text-[11px] font-semibold text-[#c4c1cc] mb-1">Reorder Level</label>
                   <input
                     type="number"
                     required
@@ -500,7 +500,7 @@ export const AdminProductsPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-400 mb-1">
+                <label className="block text-[11px] font-semibold text-[#c4c1cc] mb-1">
                   Detector Class Mapping (COCO class, e.g. banana, apple, bottle)
                 </label>
                 <input
@@ -519,7 +519,7 @@ export const AdminProductsPage: React.FC = () => {
                     setIsAddModalOpen(false);
                     setIsEditModalOpen(false);
                   }}
-                  className="px-4 py-2 rounded-xl text-xs text-slate-400 hover:text-white"
+                  className="px-4 py-2 rounded-xl text-xs text-[#c4c1cc] hover:text-white"
                 >
                   Cancel
                 </button>
@@ -539,13 +539,13 @@ export const AdminProductsPage: React.FC = () => {
       {/* Stock Adjustment Modal */}
       {isAdjustModalOpen && activeProduct && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
+          <div className="rv-glass rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
             <div className="p-5 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
               <div>
                 <h3 className="font-bold text-white text-sm">Adjust Stock</h3>
-                <p className="text-[11px] text-slate-400">{activeProduct.name} ({activeProduct.sku})</p>
+                <p className="text-[11px] text-[#c4c1cc]">{activeProduct.name} ({activeProduct.sku})</p>
               </div>
-              <button onClick={() => setIsAdjustModalOpen(false)} className="text-slate-400 hover:text-white">
+              <button onClick={() => setIsAdjustModalOpen(false)} className="text-[#c4c1cc] hover:text-white">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -558,12 +558,12 @@ export const AdminProductsPage: React.FC = () => {
               )}
 
               <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center text-xs">
-                <span className="text-slate-400">Current Stock:</span>
+                <span className="text-[#c4c1cc]">Current Stock:</span>
                 <span className="font-bold text-white text-sm">{activeProduct.stock} units</span>
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-400 mb-1">Action</label>
+                <label className="block text-[11px] font-semibold text-[#c4c1cc] mb-1">Action</label>
                 <div className="grid grid-cols-3 gap-2">
                   {(['ADD', 'DEDUCT', 'SET'] as const).map((act) => (
                     <button
@@ -573,7 +573,7 @@ export const AdminProductsPage: React.FC = () => {
                       className={`py-2 rounded-xl text-xs font-bold transition-colors ${
                         adjustData.action === act
                           ? 'bg-indigo-600 text-white shadow-sm'
-                          : 'bg-slate-950 text-slate-400 border border-slate-800 hover:bg-slate-800'
+                          : 'bg-slate-950 text-[#c4c1cc] border border-slate-800 hover:bg-slate-800'
                       }`}
                     >
                       {act}
@@ -583,7 +583,7 @@ export const AdminProductsPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-400 mb-1">
+                <label className="block text-[11px] font-semibold text-[#c4c1cc] mb-1">
                   Quantity ({adjustData.action === 'SET' ? 'New absolute stock' : 'Quantity to change'})
                 </label>
                 <input
@@ -597,7 +597,7 @@ export const AdminProductsPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-400 mb-1">Reason / Note</label>
+                <label className="block text-[11px] font-semibold text-[#c4c1cc] mb-1">Reason / Note</label>
                 <select
                   value={adjustData.reason}
                   onChange={(e) => setAdjustData({ ...adjustData, reason: e.target.value })}
@@ -615,7 +615,7 @@ export const AdminProductsPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsAdjustModalOpen(false)}
-                  className="px-4 py-2 rounded-xl text-xs text-slate-400 hover:text-white"
+                  className="px-4 py-2 rounded-xl text-xs text-[#c4c1cc] hover:text-white"
                 >
                   Cancel
                 </button>

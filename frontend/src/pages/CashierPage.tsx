@@ -360,7 +360,7 @@ export const CashierPage: React.FC = () => {
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="rv-display-font text-2xl sm:text-3xl font-bold tracking-tight text-[#f7f7f8]">Cashier Checkout Station</h1>
-          <p className="text-xs text-[#8b8988] mt-1">
+          <p className="text-xs text-[#b8b5c0] mt-1">
             Real-time automated object recognition POS • Session:{' '}
             <span className="font-mono text-[#c77dff]">{sessionId}</span>
           </p>
@@ -386,9 +386,9 @@ export const CashierPage: React.FC = () => {
           />
 
           {/* Quick Shortcuts / Operator Guide */}
-          <div className="rv-glass rounded-[14px] p-4 text-xs text-[#8b8988]">
+          <div className="rv-glass rounded-[14px] p-4 text-xs text-[#b8b5c0]">
             <h4 className="font-semibold text-[#f7f7f8] mb-1.5">POS Operator Guide:</h4>
-            <ul className="list-disc list-inside space-y-1 text-[11px] text-[#8b8988]">
+            <ul className="list-disc list-inside space-y-1 text-[11px] text-[#b8b5c0]">
               <li>Place items in the camera view to automatically identify and add them to the cart.</li>
               <li>Items stay in the cart automatically — they are never removed when leaving camera view.</li>
               <li>If an item is uncertain, it appears in the "Needs a look" tray above for instant confirmation.</li>
@@ -432,7 +432,7 @@ export const CashierPage: React.FC = () => {
               <AlertCircle className="w-6 h-6" />
             </div>
             <h3 className="text-base font-bold text-[#f7f7f8]">Review items still pending</h3>
-            <p className="text-xs text-[#8b8988] mt-2 leading-relaxed">
+            <p className="text-xs text-[#b8b5c0] mt-2 leading-relaxed">
               There {cart.review_candidates?.length === 1 ? 'is 1 item' : `are ${cart.review_candidates?.length} items`} in
               the <span className="font-semibold text-[#c77dff]">"Needs a look"</span> tray that has not been confirmed or dismissed.
               You can proceed to payment now or review them first.

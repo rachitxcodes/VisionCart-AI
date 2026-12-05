@@ -397,7 +397,7 @@ export const CameraFeed: React.FC<CameraFeedProps> = ({
             )}
             <span
               className={`relative inline-flex rounded-full h-3 w-3 ${
-                isCameraActive || isMockStreaming ? 'bg-[#45b558]' : 'bg-[#8b8988]/50'
+                isCameraActive || isMockStreaming ? 'bg-[#45b558]' : 'bg-[#b8b5c0]/50'
               }`}
             ></span>
           </div>
@@ -429,7 +429,7 @@ export const CameraFeed: React.FC<CameraFeedProps> = ({
           )}
 
           {lastInferenceTime !== null && (
-            <span className="text-[11px] font-mono text-[#8b8988] bg-white/[0.04] px-2 py-0.5 rounded-full border border-white/10">
+            <span className="text-[11px] font-mono text-[#b8b5c0] bg-white/[0.04] px-2 py-0.5 rounded-full border border-white/10">
               {lastInferenceTime}ms | {detectionCount} items
             </span>
           )}
@@ -439,7 +439,7 @@ export const CameraFeed: React.FC<CameraFeedProps> = ({
         <div className="flex items-center space-x-2">
           <Link
             to="/guide#guide-2"
-            className="text-[#8b8988] hover:text-[#c77dff] p-1.5 rounded-full hover:bg-white/[0.06] transition-colors"
+            className="text-[#b8b5c0] hover:text-[#c77dff] p-1.5 rounded-full hover:bg-white/[0.06] transition-colors"
             title="Camera Scanning Guide"
           >
             <HelpCircle className="w-4 h-4" />
@@ -472,7 +472,7 @@ export const CameraFeed: React.FC<CameraFeedProps> = ({
             className={`px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors flex items-center space-x-1.5 ${
               isMockStreaming
                 ? 'bg-[#9312ff]/25 text-[#d8b4fe] border-[#9312ff]/50'
-                : 'bg-white/[0.04] hover:bg-white/[0.08] text-[#8b8988] hover:text-[#f7f7f8] border-white/10'
+                : 'bg-white/[0.04] hover:bg-white/[0.08] text-[#b8b5c0] hover:text-[#f7f7f8] border-white/10'
             }`}
           >
             <Video className="w-3.5 h-3.5" />
@@ -509,7 +509,7 @@ export const CameraFeed: React.FC<CameraFeedProps> = ({
               <Camera className="w-8 h-8" />
             </div>
             <h3 className="text-base font-semibold text-[#f7f7f8] mb-1">Camera Feed Inactive</h3>
-            <p className="text-xs text-[#8b8988] mb-5 leading-relaxed">
+            <p className="text-xs text-[#b8b5c0] mb-5 leading-relaxed">
               Start the camera or toggle simulation mode to recognize products placed in front of the scanner.
             </p>
             <div className="flex justify-center gap-2.5">
@@ -584,7 +584,7 @@ export const CameraFeed: React.FC<CameraFeedProps> = ({
       </div>
 
       {/* Helper footer */}
-      <div className="p-3 bg-black/50 text-[#8b8988] text-[11px] border-t border-white/[0.07] flex items-center justify-between">
+      <div className="p-3 bg-black/50 text-[#b8b5c0] text-[11px] border-t border-white/[0.07] flex items-center justify-between">
         <span>Framerate: ~3 FPS with temporal smoothing</span>
         <span className="font-mono text-[#45b558]">
           {detectorError ? (

@@ -105,7 +105,7 @@ export const AdminDashboardPage: React.FC = () => {
           <h1 className="rv-display-font text-2xl sm:text-3xl font-bold tracking-tight text-[#f7f7f8]">
             Analytics & Performance
           </h1>
-          <p className="text-xs text-[#8b8988] mt-1">
+          <p className="text-xs text-[#b8b5c0] mt-1">
             Real-time financial performance, product velocity, and automated stock alerts
           </p>
         </div>
@@ -120,7 +120,7 @@ export const AdminDashboardPage: React.FC = () => {
                 className={`px-3.5 py-1 rounded-full text-xs font-medium transition-colors ${
                   days === d
                     ? 'rv-btn-primary text-white'
-                    : 'text-[#8b8988] hover:text-[#f7f7f8]'
+                    : 'text-[#b8b5c0] hover:text-[#f7f7f8]'
                 }`}
               >
                 Last {d}d
@@ -131,7 +131,7 @@ export const AdminDashboardPage: React.FC = () => {
           <button
             onClick={fetchDashboardData}
             disabled={isLoading}
-            className="p-2 bg-[#0e0a18] hover:bg-[#191229] border border-white/10 rounded-full text-[#8b8988] hover:text-[#f7f7f8] transition-colors disabled:opacity-50"
+            className="p-2 bg-[#0e0a18] hover:bg-[#191229] border border-white/10 rounded-full text-[#b8b5c0] hover:text-[#f7f7f8] transition-colors disabled:opacity-50"
             title="Refresh Dashboard"
           >
             <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
@@ -139,7 +139,7 @@ export const AdminDashboardPage: React.FC = () => {
 
           <Link
             to="/guide#guide-9"
-            className="p-2 bg-[#0e0a18] hover:bg-[#191229] border border-white/10 rounded-full text-[#8b8988] hover:text-[#c77dff] transition-colors"
+            className="p-2 bg-[#0e0a18] hover:bg-[#191229] border border-white/10 rounded-full text-[#b8b5c0] hover:text-[#c77dff] transition-colors"
             title="Analytics Dashboard Help Guide"
           >
             <HelpCircle className="w-4 h-4" />
@@ -161,7 +161,7 @@ export const AdminDashboardPage: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="rv-card rounded-2xl p-5 relative overflow-hidden">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-[#8b8988]">
+              <span className="text-xs font-medium text-[#b8b5c0]">
                 Revenue generated
               </span>
               <div className="w-9 h-9 rounded-xl bg-[#45b558]/10 text-[#45b558] flex items-center justify-center border border-[#45b558]/30">
@@ -174,14 +174,14 @@ export const AdminDashboardPage: React.FC = () => {
               </span>
               <span className="text-xs font-semibold text-[#45b558]">+12.5%</span>
             </div>
-            <span className="block text-[11px] text-[#8b8988] mt-1">
+            <span className="block text-[11px] text-[#b8b5c0] mt-1">
               Over the last {days} days
             </span>
           </div>
 
           <div className="rv-card rounded-2xl p-5 relative overflow-hidden">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-[#8b8988]">
+              <span className="text-xs font-medium text-[#b8b5c0]">
                 Invoices Issued
               </span>
               <div className="w-9 h-9 rounded-xl bg-[#9312ff]/15 text-[#c77dff] flex items-center justify-center border border-[#9312ff]/35">
@@ -192,7 +192,7 @@ export const AdminDashboardPage: React.FC = () => {
               <span className="text-2xl font-semibold text-[#f7f7f8] tabular-nums">
                 {kpis ? kpis.invoice_count.toLocaleString() : '...'}
               </span>
-              <span className="block text-[11px] text-[#8b8988] mt-1">
+              <span className="block text-[11px] text-[#b8b5c0] mt-1">
                 Completed checkouts
               </span>
             </div>
@@ -200,7 +200,7 @@ export const AdminDashboardPage: React.FC = () => {
 
           <div className="rv-card rounded-2xl p-5 relative overflow-hidden">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-[#8b8988]">
+              <span className="text-xs font-medium text-[#b8b5c0]">
                 Average Basket Value
               </span>
               <div className="w-9 h-9 rounded-xl bg-[#9312ff]/15 text-[#c77dff] flex items-center justify-center border border-[#9312ff]/35">
@@ -211,7 +211,7 @@ export const AdminDashboardPage: React.FC = () => {
               <span className="text-2xl font-semibold text-[#f7f7f8] tabular-nums">
                 {kpis ? formatRupees(kpis.avg_basket_value_paise) : '...'}
               </span>
-              <span className="block text-[11px] text-[#8b8988] mt-1">
+              <span className="block text-[11px] text-[#b8b5c0] mt-1">
                 Per customer receipt
               </span>
             </div>
@@ -219,7 +219,7 @@ export const AdminDashboardPage: React.FC = () => {
 
           <div className="rv-card rounded-2xl p-5 relative overflow-hidden">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-[#8b8988]">
+              <span className="text-xs font-medium text-[#b8b5c0]">
                 Low-Stock Alerts
               </span>
               <div className="w-9 h-9 rounded-xl bg-[#f03b2a]/10 text-[#f03b2a] flex items-center justify-center border border-[#f03b2a]/30">
@@ -230,7 +230,7 @@ export const AdminDashboardPage: React.FC = () => {
               <span className="text-2xl font-semibold text-[#f03b2a] tabular-nums">
                 {lowStockAlerts.length}
               </span>
-              <span className="block text-[11px] text-[#8b8988] mt-1">
+              <span className="block text-[11px] text-[#b8b5c0] mt-1">
                 Items at/below reorder limit
               </span>
             </div>
@@ -244,7 +244,7 @@ export const AdminDashboardPage: React.FC = () => {
             <div className="flex items-center justify-between mb-5">
               <div>
                 <h3 className="text-sm font-semibold text-[#f7f7f8]">Daily dynamics of sales</h3>
-                <p className="text-xs text-[#8b8988]">Gross revenue in ₹ over time</p>
+                <p className="text-xs text-[#b8b5c0]">Gross revenue in ₹ over time</p>
               </div>
             </div>
 
@@ -258,8 +258,8 @@ export const AdminDashboardPage: React.FC = () => {
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
-                  <XAxis dataKey="date" stroke="#8b8988" fontSize={11} />
-                  <YAxis stroke="#8b8988" fontSize={11} tickFormatter={(val) => `₹${val}`} />
+                  <XAxis dataKey="date" stroke="#b8b5c0" fontSize={11} />
+                  <YAxis stroke="#b8b5c0" fontSize={11} tickFormatter={(val) => `₹${val}`} />
                   <Tooltip
                     contentStyle={{
                       backgroundColor: '#0b0812',
@@ -289,7 +289,7 @@ export const AdminDashboardPage: React.FC = () => {
             <div className="flex items-center justify-between mb-5">
               <div>
                 <h3 className="text-sm font-semibold text-[#f7f7f8]">Top Selling Products</h3>
-                <p className="text-xs text-[#8b8988]">Highest quantity sold</p>
+                <p className="text-xs text-[#b8b5c0]">Highest quantity sold</p>
               </div>
             </div>
 
@@ -297,8 +297,8 @@ export const AdminDashboardPage: React.FC = () => {
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={topProductsChartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
-                  <XAxis dataKey="name" stroke="#8b8988" fontSize={10} />
-                  <YAxis stroke="#8b8988" fontSize={11} />
+                  <XAxis dataKey="name" stroke="#b8b5c0" fontSize={10} />
+                  <YAxis stroke="#b8b5c0" fontSize={11} />
                   <Tooltip
                     contentStyle={{
                       backgroundColor: '#0b0812',
@@ -328,16 +328,16 @@ export const AdminDashboardPage: React.FC = () => {
               </div>
               <div>
                 <h3 className="text-sm font-semibold text-[#f7f7f8]">Critical Low-Stock Alerts</h3>
-                <p className="text-xs text-[#8b8988]">Products requiring immediate warehouse reorder</p>
+                <p className="text-xs text-[#b8b5c0]">Products requiring immediate warehouse reorder</p>
               </div>
             </div>
-            <span className="text-xs text-[#8b8988]">
+            <span className="text-xs text-[#b8b5c0]">
               {lowStockAlerts.length} items flagged
             </span>
           </div>
 
           {lowStockAlerts.length === 0 ? (
-            <div className="p-8 text-center text-[#8b8988] bg-black/40 rounded-xl border border-white/[0.06]">
+            <div className="p-8 text-center text-[#b8b5c0] bg-black/40 rounded-xl border border-white/[0.06]">
               <p className="text-sm font-semibold text-[#45b558]">All inventory levels healthy</p>
               <p className="text-xs mt-1">No products are currently at or below reorder limits.</p>
             </div>
@@ -351,11 +351,11 @@ export const AdminDashboardPage: React.FC = () => {
                   <div>
                     <div className="flex items-center space-x-1.5">
                       <span className="font-semibold text-[#f7f7f8] text-xs">{prod.name}</span>
-                      <span className="text-[10px] text-[#8b8988] font-mono">({prod.sku})</span>
+                      <span className="text-[10px] text-[#b8b5c0] font-mono">({prod.sku})</span>
                     </div>
                     <div className="mt-1 flex items-center space-x-2 text-[11px]">
                       <span className="text-[#f03b2a] font-semibold">Stock: {prod.stock}</span>
-                      <span className="text-[#8b8988]">/ Limit: {prod.reorder_level}</span>
+                      <span className="text-[#b8b5c0]">/ Limit: {prod.reorder_level}</span>
                     </div>
                   </div>
 

@@ -117,7 +117,7 @@ export const CartPanel: React.FC<CartPanelProps> = ({
         <div className="flex items-center space-x-2">
           <Link
             to="/guide#guide-4"
-            className="text-[#8b8988] hover:text-[#c77dff] p-1.5 rounded-full hover:bg-white/[0.06] transition-colors"
+            className="text-[#b8b5c0] hover:text-[#c77dff] p-1.5 rounded-full hover:bg-white/[0.06] transition-colors"
             title="Cart Help Guide"
           >
             <HelpCircle className="w-4 h-4" />
@@ -126,7 +126,7 @@ export const CartPanel: React.FC<CartPanelProps> = ({
             <button
               onClick={onClearCart}
               disabled={isCheckingOut}
-              className="text-xs text-[#8b8988] hover:text-[#f03b2a] flex items-center space-x-1 px-2.5 py-1 rounded-full bg-white/[0.04] hover:bg-[#f03b2a]/10 border border-white/10 transition-colors disabled:opacity-50"
+              className="text-xs text-[#b8b5c0] hover:text-[#f03b2a] flex items-center space-x-1 px-2.5 py-1 rounded-full bg-white/[0.04] hover:bg-[#f03b2a]/10 border border-white/10 transition-colors disabled:opacity-50"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Clear Cart</span>
@@ -183,12 +183,12 @@ export const CartPanel: React.FC<CartPanelProps> = ({
       {/* Cart Items List */}
       <div className="flex-1 overflow-y-auto p-3 space-y-2.5 divide-y divide-slate-800/50">
         {cart.items.length === 0 ? (
-          <div className="h-full flex flex-col items-center justify-center text-center p-6 text-slate-500">
-            <div className="w-12 h-12 rounded-xl bg-slate-800/60 flex items-center justify-center mb-3 text-slate-400">
+          <div className="h-full flex flex-col items-center justify-center text-center p-6 text-[#a5a2b0]">
+            <div className="w-12 h-12 rounded-xl bg-slate-800/60 flex items-center justify-center mb-3 text-[#c4c1cc]">
               <Sparkles className="w-6 h-6" />
             </div>
-            <p className="text-sm font-medium text-slate-400">Your cart is empty</p>
-            <p className="text-xs text-slate-500 max-w-xs mt-1">
+            <p className="text-sm font-medium text-[#c4c1cc]">Your cart is empty</p>
+            <p className="text-xs text-[#a5a2b0] max-w-xs mt-1">
               Hold products in front of the camera or manually select from the dropdown above to add items.
             </p>
           </div>
@@ -204,8 +204,8 @@ export const CartPanel: React.FC<CartPanelProps> = ({
               >
                 <div className="flex-1 min-w-0">
                   <p className="font-semibold text-slate-200 truncate">{item.product_name}</p>
-                  <div className="flex items-center space-x-2 text-[11px] text-slate-400">
-                    <span className="font-mono text-slate-500">{item.product_sku || (item as any).sku}</span>
+                  <div className="flex items-center space-x-2 text-[11px] text-[#c4c1cc]">
+                    <span className="font-mono text-[#a5a2b0]">{item.product_sku || (item as any).sku}</span>
                     <span>•</span>
                     <span>{formatRupees(item.unit_price_paise)} ea</span>
                     <span>•</span>
@@ -261,7 +261,7 @@ export const CartPanel: React.FC<CartPanelProps> = ({
                       onRemoveItem(item.product_id);
                     }}
                     disabled={isCheckingOut}
-                    className="text-slate-500 hover:text-rose-400 p-1 transition-colors disabled:opacity-50"
+                    className="text-[#a5a2b0] hover:text-rose-400 p-1 transition-colors disabled:opacity-50"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -285,20 +285,20 @@ export const CartPanel: React.FC<CartPanelProps> = ({
 
       {/* GST Calculation & Summary Box */}
       <div className="p-4 bg-black/55 border-t border-white/[0.08] space-y-2">
-        <div className="flex justify-between text-xs text-[#8b8988]">
+        <div className="flex justify-between text-xs text-[#b8b5c0]">
           <span>Taxable Value (Subtotal)</span>
           <span>{formatRupees(cart.subtotal_paise)}</span>
         </div>
-        <div className="flex justify-between text-xs text-[#8b8988]">
+        <div className="flex justify-between text-xs text-[#b8b5c0]">
           <span>CGST (Central Tax)</span>
           <span>{formatRupees(cart.cgst_total_paise ?? cart.cgst_paise ?? 0)}</span>
         </div>
-        <div className="flex justify-between text-xs text-[#8b8988]">
+        <div className="flex justify-between text-xs text-[#b8b5c0]">
           <span>SGST (State Tax)</span>
           <span>{formatRupees(cart.sgst_total_paise ?? cart.sgst_paise ?? 0)}</span>
         </div>
         {cart.rounding_paise !== 0 && (
-          <div className="flex justify-between text-xs text-[#8b8988]">
+          <div className="flex justify-between text-xs text-[#b8b5c0]">
             <span>Rounding</span>
             <span>{formatRupees(cart.rounding_paise)}</span>
           </div>

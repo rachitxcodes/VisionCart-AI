@@ -57,14 +57,14 @@ const ReviewCard: React.FC<ReviewCardProps> = ({
         {frameDataUrl ? (
           <canvas ref={canvasRef} className="w-full h-full object-cover" />
         ) : (
-          <Tag className="w-6 h-6 text-[#8b8988]" />
+          <Tag className="w-6 h-6 text-[#b8b5c0]" />
         )}
       </div>
 
       {/* Description & Confidence */}
       <div className="flex-1 min-w-0">
         <div className="flex items-center space-x-1.5">
-          <span className="text-[11px] text-[#8b8988]">Looks like:</span>
+          <span className="text-[11px] text-[#b8b5c0]">Looks like:</span>
           <span className="text-xs font-semibold text-[#f7f7f8] font-mono bg-black/80 px-1.5 py-0.5 rounded border border-white/10">
             {candidate.predicted_class}
           </span>
@@ -135,7 +135,7 @@ export const ReviewTray: React.FC<ReviewTrayProps> = ({
             {candidates.length} {candidates.length === 1 ? 'item' : 'items'}
           </span>
         </div>
-        <span className="text-[11px] text-[#8b8988]">
+        <span className="text-[11px] text-[#b8b5c0]">
           The camera saw items it's not sure about. Confirm or dismiss them.
         </span>
       </div>
