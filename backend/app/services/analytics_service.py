@@ -1,6 +1,6 @@
 """Analytics service — revenue, top products, ABV, low-stock alerts."""
 import datetime
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional, Tuple
 
 from sqlalchemy import select, func, and_
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -8,8 +8,77 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.invoice import Invoice, InvoiceItem
 from app.models.product import Product
 
+# (lookback_timedelta, bucket_timedelta)
+TIMELINE_PRESETS: Dict[str, Tuple[datetime.timedelta, datetime.timedelta]] = {
+    "30m": (datetime.timedelta(hours=6), datetime.timedelta(minutes=30)),
+    "1h": (datetime.timedelta(hours=24), datetime.timedelta(hours=1)),
+    "6h": (datetime.timedelta(hours=48), datetime.timedelta(hours=6)),
+    "7d": (datetime.timedelta(days=7), datetime.timedelta(days=1)),
+    "14d": (datetime.timedelta(days=14), datetime.timedelta(days=1)),
+    "30d": (datetime.timedelta(days=30), datetime.timedelta(days=1)),
+}
+
+
+def _floor_utc_timestamp(dt: datetime.datetime, bucket_size: datetime.timedelta) -> datetime.datetime:
+    """Floor a UTC datetime to the start of its fixed-size bucket."""
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=datetime.timezone.utc)
+    else:
+        dt = dt.astimezone(datetime.timezone.utc)
+    bucket_seconds = int(bucket_size.total_seconds())
+    epoch_seconds = int(dt.timestamp())
+    floored = (epoch_seconds // bucket_seconds) * bucket_seconds
+    return datetime.datetime.fromtimestamp(floored, tz=datetime.timezone.utc)
+
 
 class AnalyticsService:
+    @staticmethod
+    async def revenue_timeline(db: AsyncSession, range_key: str = "30d") -> List[Dict[str, Any]]:
+        """Return zero-filled revenue buckets across 30m, 1h, 6h, 7d, 14d, or 30d timelines."""
+        if range_key not in TIMELINE_PRESETS:
+            range_key = "30d"
+
+        lookback, bucket_size = TIMELINE_PRESETS[range_key]
+        now = datetime.datetime.now(datetime.timezone.utc)
+        start_bucket = _floor_utc_timestamp(now - lookback, bucket_size)
+        end_bucket = _floor_utc_timestamp(now, bucket_size)
+
+        stmt = (
+            select(Invoice.created_at, Invoice.total_paise)
+            .where(Invoice.created_at >= start_bucket)
+            .order_by(Invoice.created_at.asc())
+        )
+        result = await db.execute(stmt)
+        rows = result.fetchall()
+
+        buckets: Dict[datetime.datetime, Dict[str, int]] = {}
+        cursor = start_bucket
+        while cursor <= end_bucket:
+            buckets[cursor] = {"revenue_paise": 0, "invoice_count": 0}
+            cursor += bucket_size
+
+        for created_at, total_paise in rows:
+            if created_at is None:
+                continue
+            b_start = _floor_utc_timestamp(created_at, bucket_size)
+            if b_start in buckets:
+                buckets[b_start]["revenue_paise"] += int(total_paise or 0)
+                buckets[b_start]["invoice_count"] += 1
+
+        is_intraday = bucket_size < datetime.timedelta(days=1)
+        output: List[Dict[str, Any]] = []
+        for b_start in sorted(buckets.keys()):
+            entry = buckets[b_start]
+            output.append(
+                {
+                    "bucket_start": b_start.isoformat(),
+                    "label": b_start.strftime("%Y-%m-%d %H:%M") if is_intraday else b_start.strftime("%Y-%m-%d"),
+                    "revenue_paise": entry["revenue_paise"],
+                    "invoice_count": entry["invoice_count"],
+                }
+            )
+        return output
+
     @staticmethod
     async def daily_revenue(db: AsyncSession, days: int = 30) -> List[Dict[str, Any]]:
         """Return daily revenue (total_paise) and invoice count for the last `days` days."""
@@ -70,9 +139,14 @@ class AnalyticsService:
         ]
 
     @staticmethod
-    async def summary_kpis(db: AsyncSession, days: int = 30) -> Dict[str, Any]:
+    async def summary_kpis(
+        db: AsyncSession, days: int = 30, hours: Optional[int] = None
+    ) -> Dict[str, Any]:
         """Return total revenue, invoice count, and average basket value for period."""
-        cutoff = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=days)
+        now = datetime.datetime.now(datetime.timezone.utc)
+        cutoff = now - (
+            datetime.timedelta(hours=hours) if hours is not None else datetime.timedelta(days=days)
+        )
         stmt = select(
             func.count(Invoice.id).label("invoice_count"),
             func.sum(Invoice.total_paise).label("total_revenue_paise"),
@@ -82,6 +156,7 @@ class AnalyticsService:
         row = result.fetchone()
         return {
             "period_days": days,
+            "period_hours": hours,
             "invoice_count": row.invoice_count or 0,
             "total_revenue_paise": int(row.total_revenue_paise or 0),
             "avg_basket_value_paise": int(row.avg_basket_paise or 0),

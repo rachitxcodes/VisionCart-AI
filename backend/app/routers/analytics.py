@@ -1,13 +1,25 @@
 """Analytics router — Admin-only endpoints for revenue, top products, KPIs, low-stock."""
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Literal, Optional
 
 from app.core.database import get_db
 from app.core.dependencies import require_admin
 from app.services.analytics_service import AnalyticsService
 
 router = APIRouter(prefix="/api/analytics", tags=["analytics"])
+
+
+@router.get("/revenue-timeline", response_model=List[Dict[str, Any]])
+async def revenue_timeline(
+    range: Literal["30m", "1h", "6h", "7d", "14d", "30d"] = Query(
+        "30d", description="Timeline bucket preset: 30m (6h), 1h (24h), 6h (48h), 7d, 14d, or 30d"
+    ),
+    db: AsyncSession = Depends(get_db),
+    _=Depends(require_admin),
+):
+    """Revenue and invoice counts bucketed by selected intraday or daily timeline."""
+    return await AnalyticsService.revenue_timeline(db, range_key=range)
 
 
 @router.get("/daily-revenue", response_model=List[Dict[str, Any]])
@@ -33,11 +45,12 @@ async def top_products(
 @router.get("/kpis", response_model=Dict[str, Any])
 async def kpis(
     days: int = Query(30, ge=1, le=365),
+    hours: Optional[int] = Query(None, ge=1, le=8760),
     db: AsyncSession = Depends(get_db),
     _=Depends(require_admin),
 ):
     """Summary KPIs: total revenue, invoice count, average basket value."""
-    return await AnalyticsService.summary_kpis(db, days=days)
+    return await AnalyticsService.summary_kpis(db, days=days, hours=hours)
 
 
 @router.get("/low-stock", response_model=List[Dict[str, Any]])

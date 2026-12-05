@@ -159,8 +159,17 @@ export interface Invoice {
   items: InvoiceItem[];
 }
 
+export type TimelineRange = '30m' | '1h' | '6h' | '7d' | '14d' | '30d';
+
 export interface DailyRevenueEntry {
   day: string;
+  revenue_paise: number;
+  invoice_count: number;
+}
+
+export interface RevenueTimelineEntry {
+  bucket_start: string;
+  label: string;
   revenue_paise: number;
   invoice_count: number;
 }
@@ -175,6 +184,7 @@ export interface TopProductEntry {
 
 export interface SummaryKPIs {
   period_days: number;
+  period_hours?: number | null;
   invoice_count: number;
   total_revenue_paise: number;
   avg_basket_value_paise: number;

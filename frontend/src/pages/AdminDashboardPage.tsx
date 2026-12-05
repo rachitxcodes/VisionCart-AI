@@ -2,7 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { analyticsApi } from '../api/analytics';
 import { productsApi } from '../api/products';
-import { DailyRevenueEntry, TopProductEntry, SummaryKPIs, LowStockAlert } from '../types';
+import {
+  RevenueTimelineEntry,
+  TimelineRange,
+  TopProductEntry,
+  SummaryKPIs,
+  LowStockAlert,
+} from '../types';
 import { DASHBOARD_TOP_GLOW_URL } from '../components/RoyalVioletSky';
 import {
   AreaChart,
@@ -25,27 +31,45 @@ import {
   HelpCircle,
 } from 'lucide-react';
 
+const TIMELINE_OPTIONS: Array<{
+  key: TimelineRange;
+  label: string;
+  kpiLabel: string;
+  chartSubtitle: string;
+  kpiDays: number;
+  kpiHours?: number;
+}> = [
+  { key: '30m', label: '30m', kpiLabel: 'Over the last 6 hours', chartSubtitle: 'Gross revenue in ₹ (30-min buckets, last 6h)', kpiDays: 1, kpiHours: 6 },
+  { key: '1h', label: '1h', kpiLabel: 'Over the last 24 hours', chartSubtitle: 'Gross revenue in ₹ (hourly buckets, last 24h)', kpiDays: 1, kpiHours: 24 },
+  { key: '6h', label: '6h', kpiLabel: 'Over the last 48 hours', chartSubtitle: 'Gross revenue in ₹ (6-hour buckets, last 48h)', kpiDays: 2, kpiHours: 48 },
+  { key: '7d', label: '7d', kpiLabel: 'Over the last 7 days', chartSubtitle: 'Gross revenue in ₹ (daily, last 7d)', kpiDays: 7 },
+  { key: '14d', label: '14d', kpiLabel: 'Over the last 14 days', chartSubtitle: 'Gross revenue in ₹ (daily, last 14d)', kpiDays: 14 },
+  { key: '30d', label: '30d', kpiLabel: 'Over the last 30 days', chartSubtitle: 'Gross revenue in ₹ (daily, last 30d)', kpiDays: 30 },
+];
+
 export const AdminDashboardPage: React.FC = () => {
-  const [days, setDays] = useState<number>(30);
+  const [timeline, setTimeline] = useState<TimelineRange>('1h');
   const [kpis, setKpis] = useState<SummaryKPIs | null>(null);
-  const [dailyRevenue, setDailyRevenue] = useState<DailyRevenueEntry[]>([]);
+  const [timelineData, setTimelineData] = useState<RevenueTimelineEntry[]>([]);
   const [topProducts, setTopProducts] = useState<TopProductEntry[]>([]);
   const [lowStockAlerts, setLowStockAlerts] = useState<LowStockAlert[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [restockingId, setRestockingId] = useState<number | null>(null);
 
+  const activeOption = TIMELINE_OPTIONS.find((opt) => opt.key === timeline) || TIMELINE_OPTIONS[1];
+
   const fetchDashboardData = async () => {
     setIsLoading(true);
     try {
       const [kpiRes, revRes, topRes, lowRes] = await Promise.all([
-        analyticsApi.getKPIs(days),
-        analyticsApi.getDailyRevenue(days),
+        analyticsApi.getKPIs(activeOption.kpiDays, activeOption.kpiHours),
+        analyticsApi.getRevenueTimeline(timeline),
         analyticsApi.getTopProducts(6),
         analyticsApi.getLowStockAlerts(),
       ]);
 
       setKpis(kpiRes);
-      setDailyRevenue(revRes);
+      setTimelineData(revRes);
       setTopProducts(topRes);
       setLowStockAlerts(lowRes);
     } catch (err) {
@@ -57,7 +81,7 @@ export const AdminDashboardPage: React.FC = () => {
 
   useEffect(() => {
     fetchDashboardData();
-  }, [days]);
+  }, [timeline]);
 
   const handleQuickRestock = async (productId: number) => {
     try {
@@ -85,8 +109,20 @@ export const AdminDashboardPage: React.FC = () => {
     });
   };
 
-  const chartData = dailyRevenue.map((d) => ({
-    date: d.day.slice(5),
+  const formatBucketLabel = (bucketIso: string) => {
+    const dt = new Date(bucketIso);
+    if (Number.isNaN(dt.getTime())) return bucketIso;
+    if (timeline === '30m' || timeline === '1h') {
+      return dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+    }
+    if (timeline === '6h') {
+      return `${dt.toLocaleDateString([], { day: '2-digit', month: 'short' })} ${dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}`;
+    }
+    return dt.toLocaleDateString([], { month: '2-digit', day: '2-digit' });
+  };
+
+  const chartData = timelineData.map((d) => ({
+    date: formatBucketLabel(d.bucket_start),
     revenue: Math.round(d.revenue_paise / 100),
     invoices: d.invoice_count,
   }));
@@ -111,19 +147,19 @@ export const AdminDashboardPage: React.FC = () => {
         </div>
 
         {/* Date Filter & Refresh */}
-        <div className="flex items-center space-x-2">
-          <div className="bg-[#0e0a18] border border-white/10 rounded-full p-1 flex">
-            {[7, 14, 30].map((d) => (
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="bg-[#0e0a18] border border-white/10 rounded-full p-1 flex flex-wrap gap-0.5">
+            {TIMELINE_OPTIONS.map((opt) => (
               <button
-                key={d}
-                onClick={() => setDays(d)}
-                className={`px-3.5 py-1 rounded-full text-xs font-medium transition-colors ${
-                  days === d
+                key={opt.key}
+                onClick={() => setTimeline(opt.key)}
+                className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
+                  timeline === opt.key
                     ? 'rv-btn-primary text-white'
                     : 'text-[#b8b5c0] hover:text-[#f7f7f8]'
                 }`}
               >
-                Last {d}d
+                {opt.label}
               </button>
             ))}
           </div>
@@ -175,7 +211,7 @@ export const AdminDashboardPage: React.FC = () => {
               <span className="text-xs font-semibold text-[#45b558]">+12.5%</span>
             </div>
             <span className="block text-[11px] text-[#b8b5c0] mt-1">
-              Over the last {days} days
+              {activeOption.kpiLabel}
             </span>
           </div>
 
@@ -239,12 +275,27 @@ export const AdminDashboardPage: React.FC = () => {
 
         {/* Visualizations Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          {/* Daily dynamics of sales (Violet AreaChart) */}
+          {/* Dynamics of sales (Violet AreaChart) */}
           <div className="lg:col-span-7 rv-card rounded-2xl p-5">
-            <div className="flex items-center justify-between mb-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
               <div>
-                <h3 className="text-sm font-semibold text-[#f7f7f8]">Daily dynamics of sales</h3>
-                <p className="text-xs text-[#b8b5c0]">Gross revenue in ₹ over time</p>
+                <h3 className="text-sm font-semibold text-[#f7f7f8]">Dynamics of sales</h3>
+                <p className="text-xs text-[#b8b5c0]">{activeOption.chartSubtitle}</p>
+              </div>
+              <div className="bg-black/50 border border-white/10 rounded-full p-0.5 flex flex-wrap gap-0.5">
+                {TIMELINE_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.key}
+                    onClick={() => setTimeline(opt.key)}
+                    className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-colors ${
+                      timeline === opt.key
+                        ? 'rv-btn-primary text-white'
+                        : 'text-[#b8b5c0] hover:text-[#f7f7f8]'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -268,8 +319,11 @@ export const AdminDashboardPage: React.FC = () => {
                       fontSize: '12px',
                       color: '#f7f7f8',
                     }}
-                    formatter={(value: any) => [`₹${value.toLocaleString()}`, 'Revenue']}
-                    labelFormatter={(label) => `Date: ${label}`}
+                    formatter={(value: any, _name: any, item: any) => [
+                      `₹${Number(value).toLocaleString()} (${item?.payload?.invoices ?? 0} orders)`,
+                      'Revenue',
+                    ]}
+                    labelFormatter={(label) => `Time: ${label}`}
                   />
                   <Area
                     type="monotone"

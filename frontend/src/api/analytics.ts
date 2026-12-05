@@ -1,7 +1,21 @@
 import api from './client';
-import { DailyRevenueEntry, TopProductEntry, SummaryKPIs, LowStockAlert } from '../types';
+import {
+  DailyRevenueEntry,
+  RevenueTimelineEntry,
+  TimelineRange,
+  TopProductEntry,
+  SummaryKPIs,
+  LowStockAlert,
+} from '../types';
 
 export const analyticsApi = {
+  getRevenueTimeline: async (range: TimelineRange = '30d'): Promise<RevenueTimelineEntry[]> => {
+    const response = await api.get<RevenueTimelineEntry[]>('/api/analytics/revenue-timeline', {
+      params: { range },
+    });
+    return response.data;
+  },
+
   getDailyRevenue: async (days: number = 30): Promise<DailyRevenueEntry[]> => {
     const response = await api.get<DailyRevenueEntry[]>('/api/analytics/daily-revenue', {
       params: { days },
@@ -16,9 +30,9 @@ export const analyticsApi = {
     return response.data;
   },
 
-  getKPIs: async (days: number = 30): Promise<SummaryKPIs> => {
+  getKPIs: async (days: number = 30, hours?: number): Promise<SummaryKPIs> => {
     const response = await api.get<SummaryKPIs>('/api/analytics/kpis', {
-      params: { days },
+      params: hours !== undefined ? { days, hours } : { days },
     });
     return response.data;
   },

@@ -38,6 +38,7 @@ async def test_analytics_rbac_protection(auth_headers):
 
         endpoints = [
             "/api/analytics/daily-revenue",
+            "/api/analytics/revenue-timeline",
             "/api/analytics/top-products",
             "/api/analytics/kpis",
             "/api/analytics/low-stock",
@@ -101,4 +102,21 @@ async def test_analytics_endpoints_with_seeded_data(auth_headers):
         assert len(low_stock_items) >= 2
         for item in low_stock_items:
             assert item["stock"] <= item["reorder_level"]
+
+        # 5. Multi-timeline revenue buckets (30m, 1h, 6h, 7d, 14d, 30d)
+        for preset, min_len in [("30m", 12), ("1h", 24), ("6h", 8), ("7d", 7), ("14d", 14), ("30d", 30)]:
+            resp_tl = await client.get(f"/api/analytics/revenue-timeline?range={preset}", headers=admin_h)
+            assert resp_tl.status_code == 200
+            tl = resp_tl.json()
+            assert len(tl) >= min_len
+            for row in tl:
+                assert "bucket_start" in row
+                assert "label" in row
+                assert row["revenue_paise"] >= 0
+                assert row["invoice_count"] >= 0
+
+        # 6. Hourly KPIs filter
+        resp_kpi_h = await client.get("/api/analytics/kpis?days=1&hours=24", headers=admin_h)
+        assert resp_kpi_h.status_code == 200
+        assert resp_kpi_h.json()["period_hours"] == 24
 
