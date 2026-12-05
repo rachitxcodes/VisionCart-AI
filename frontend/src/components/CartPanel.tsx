@@ -97,7 +97,7 @@ export const CartPanel: React.FC<CartPanelProps> = ({
   return (
     <div className="rv-glass rv-top-glow-line rounded-[14px] flex flex-col h-full overflow-hidden">
       {/* Header */}
-      <div className="p-4 bg-black/40 border-b border-white/[0.07] flex items-center justify-between">
+      <div className="px-4 py-3 bg-black/40 border-b border-white/[0.07] flex items-center justify-between shrink-0">
         <div className="flex items-center space-x-2">
           <div className="w-8 h-8 rounded-lg bg-[#9312ff]/20 text-[#c77dff] flex items-center justify-center border border-[#9312ff]/35">
             <ShoppingBag className="w-4 h-4" />
@@ -136,7 +136,7 @@ export const CartPanel: React.FC<CartPanelProps> = ({
       </div>
 
       {/* Manual Product Add Bar */}
-      <div className="p-3 bg-black/30 border-b border-white/[0.07] flex items-center gap-2">
+      <div className="p-3 bg-black/30 border-b border-white/[0.07] flex items-center gap-2 shrink-0">
         <select
           value={selectedProductId}
           onChange={(e) => {
@@ -181,7 +181,7 @@ export const CartPanel: React.FC<CartPanelProps> = ({
       )}
 
       {/* Cart Items List */}
-      <div className="flex-1 overflow-y-auto p-3 space-y-2.5 divide-y divide-slate-800/50">
+      <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-2.5 divide-y divide-slate-800/50">
         {cart.items.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center p-6 text-[#a5a2b0]">
             <div className="w-12 h-12 rounded-xl bg-slate-800/60 flex items-center justify-center mb-3 text-[#c4c1cc]">
@@ -284,7 +284,7 @@ export const CartPanel: React.FC<CartPanelProps> = ({
       )}
 
       {/* GST Calculation & Summary Box */}
-      <div className="p-4 bg-black/55 border-t border-white/[0.08] space-y-2">
+      <div className="mt-auto shrink-0 p-4 bg-black/55 border-t border-white/[0.08] space-y-2">
         <div className="flex justify-between text-xs text-[#b8b5c0]">
           <span>Taxable Value (Subtotal)</span>
           <span>{formatRupees(cart.subtotal_paise)}</span>

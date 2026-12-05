@@ -387,9 +387,9 @@ export const CameraFeed: React.FC<CameraFeedProps> = ({
   }, [stopCamera, clearOverlay]);
 
   return (
-    <div className="rv-glass rv-top-glow-line rounded-[14px] overflow-hidden flex flex-col">
+    <div className="rv-glass rv-top-glow-line rounded-[14px] overflow-hidden flex flex-col h-full">
       {/* Feed Header */}
-      <div className="p-4 bg-black/40 border-b border-white/[0.07] flex flex-wrap items-center justify-between gap-3">
+      <div className="px-4 py-3 bg-black/40 border-b border-white/[0.07] flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div className="flex items-center space-x-2">
           <div className="relative flex h-3 w-3">
             {(isCameraActive || isMockStreaming) && (
@@ -482,55 +482,57 @@ export const CameraFeed: React.FC<CameraFeedProps> = ({
       </div>
 
       {/* Video Viewport with Overlay */}
-      <div className="relative w-full aspect-[4/3] bg-black flex items-center justify-center overflow-hidden">
-        {/* HTML5 Video element */}
-        <video
-          ref={videoRef}
-          playsInline
-          muted
-          className={`absolute inset-0 w-full h-full object-cover ${
-            isCameraActive ? 'block' : 'hidden'
-          }`}
-        />
+      <div className="relative flex-1 min-h-[260px] w-full bg-black flex items-center justify-center overflow-hidden">
+        <div className="relative w-full aspect-[4/3] lg:w-auto lg:h-full lg:max-w-full max-h-full flex items-center justify-center">
+          {/* HTML5 Video element */}
+          <video
+            ref={videoRef}
+            playsInline
+            muted
+            className={`absolute inset-0 w-full h-full object-cover ${
+              isCameraActive ? 'block' : 'hidden'
+            }`}
+          />
 
-        {/* Hidden processing canvas */}
-        <canvas ref={canvasRef} className="hidden" />
+          {/* Hidden processing canvas */}
+          <canvas ref={canvasRef} className="hidden" />
 
-        {/* Transparent Bounding Box Overlay Canvas */}
-        <canvas
-          ref={overlayCanvasRef}
-          className="absolute inset-0 w-full h-full pointer-events-none z-10"
-        />
+          {/* Transparent Bounding Box Overlay Canvas */}
+          <canvas
+            ref={overlayCanvasRef}
+            className="absolute inset-0 w-full h-full pointer-events-none z-10"
+          />
 
-        {/* Offline / Idle State */}
-        {!isCameraActive && !isMockStreaming && (
-          <div className="text-center p-6 max-w-sm z-0">
-            <div className="w-16 h-16 rounded-2xl bg-[#9312ff]/15 text-[#c77dff] flex items-center justify-center mx-auto mb-4 border border-[#9312ff]/35 shadow-inner">
-              <Camera className="w-8 h-8" />
+          {/* Offline / Idle State */}
+          {!isCameraActive && !isMockStreaming && (
+            <div className="text-center p-6 max-w-sm z-0">
+              <div className="w-14 h-14 rounded-2xl bg-[#9312ff]/15 text-[#c77dff] flex items-center justify-center mx-auto mb-3 border border-[#9312ff]/35 shadow-inner">
+                <Camera className="w-7 h-7" />
+              </div>
+              <h3 className="text-base font-semibold text-[#f7f7f8] mb-1">Camera Feed Inactive</h3>
+              <p className="text-xs text-[#b8b5c0] mb-4 leading-relaxed">
+                Start the camera or toggle simulation mode to recognize products placed in front of the scanner.
+              </p>
+              <div className="flex justify-center gap-2.5">
+                <button
+                  onClick={startCamera}
+                  className="rv-btn-primary px-4 py-2 rounded-full text-xs font-medium"
+                >
+                  Turn On Camera
+                </button>
+                <button
+                  onClick={() => {
+                    clearOverlay();
+                    setIsMockStreaming(true);
+                  }}
+                  className="rv-btn-secondary px-4 py-2 rounded-full text-xs font-medium"
+                >
+                  Simulate Demo
+                </button>
+              </div>
             </div>
-            <h3 className="text-base font-semibold text-[#f7f7f8] mb-1">Camera Feed Inactive</h3>
-            <p className="text-xs text-[#b8b5c0] mb-5 leading-relaxed">
-              Start the camera or toggle simulation mode to recognize products placed in front of the scanner.
-            </p>
-            <div className="flex justify-center gap-2.5">
-              <button
-                onClick={startCamera}
-                className="rv-btn-primary px-4 py-2 rounded-full text-xs font-medium"
-              >
-                Turn On Camera
-              </button>
-              <button
-                onClick={() => {
-                  clearOverlay();
-                  setIsMockStreaming(true);
-                }}
-                className="rv-btn-secondary px-4 py-2 rounded-full text-xs font-medium"
-              >
-                Simulate Demo
-              </button>
-            </div>
-          </div>
-        )}
+          )}
+        </div>
 
         {/* Simulation Mode Indicator */}
         {isMockStreaming && (
@@ -584,7 +586,7 @@ export const CameraFeed: React.FC<CameraFeedProps> = ({
       </div>
 
       {/* Helper footer */}
-      <div className="p-3 bg-black/50 text-[#b8b5c0] text-[11px] border-t border-white/[0.07] flex items-center justify-between">
+      <div className="px-4 py-2.5 bg-black/50 text-[#b8b5c0] text-[11px] border-t border-white/[0.07] flex items-center justify-between shrink-0">
         <span>Framerate: ~3 FPS with temporal smoothing</span>
         <span className="font-mono text-[#45b558]">
           {detectorError ? (

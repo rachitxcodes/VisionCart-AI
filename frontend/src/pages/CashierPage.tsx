@@ -17,7 +17,7 @@ import {
   CartLineItem,
   CorrectionCreateMeta,
 } from '../types';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, HelpCircle, X } from 'lucide-react';
 
 const INITIAL_CART: CartSummary = {
   items: [],
@@ -65,6 +65,7 @@ export const CashierPage: React.FC = () => {
   });
 
   const [isGentleCheckoutOpen, setIsGentleCheckoutOpen] = useState(false);
+  const [isGuideOpen, setIsGuideOpen] = useState(false);
 
   const sessionIdRef = useRef(sessionId);
   sessionIdRef.current = sessionId;
@@ -355,9 +356,9 @@ export const CashierPage: React.FC = () => {
   };
 
   return (
-    <div className="w-full px-4 sm:px-6 lg:px-8 py-5">
+    <div className="w-full px-5 sm:px-8 lg:px-10 py-4 lg:h-[calc(100vh-4.1rem)] lg:flex lg:flex-col lg:overflow-hidden">
       {/* Page Title */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="mb-4 flex items-center justify-between gap-4 shrink-0">
         <div>
           <h1 className="rv-display-font text-2xl sm:text-3xl font-bold tracking-tight text-[#f7f7f8]">Cashier Checkout Station</h1>
           <p className="text-xs text-[#b8b5c0] mt-1">
@@ -365,12 +366,53 @@ export const CashierPage: React.FC = () => {
             <span className="font-mono text-[#c77dff]">{sessionId}</span>
           </p>
         </div>
+
+        {/* Compact POS Operator Guide Popover */}
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => setIsGuideOpen((prev) => !prev)}
+            aria-expanded={isGuideOpen}
+            aria-label="Toggle POS Operator Guide"
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+              isGuideOpen
+                ? 'bg-[#9312ff]/25 text-[#d8b4fe] border-[#9312ff]/50'
+                : 'bg-white/[0.05] hover:bg-white/[0.09] text-[#c4c1cc] hover:text-[#f7f7f8] border-white/10'
+            }`}
+          >
+            <HelpCircle className="w-4 h-4 text-[#c77dff]" />
+            <span>Operator Guide</span>
+          </button>
+
+          {isGuideOpen && (
+            <div className="absolute right-0 mt-2 w-80 sm:w-96 z-40 rv-glass rv-top-glow-line rounded-[14px] p-4 shadow-2xl border border-white/15 bg-[#0c0814]/95 backdrop-blur-xl">
+              <div className="flex items-center justify-between mb-2">
+                <h4 className="font-semibold text-xs text-[#f7f7f8]">POS Operator Guide</h4>
+                <button
+                  type="button"
+                  onClick={() => setIsGuideOpen(false)}
+                  aria-label="Close Operator Guide"
+                  className="text-[#b8b5c0] hover:text-[#f7f7f8] p-1 rounded-full hover:bg-white/10 transition-colors"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <ul className="list-disc list-inside space-y-1.5 text-[11px] text-[#c4c1cc] leading-relaxed">
+                <li>Place items in the camera view to automatically identify and add them to the cart.</li>
+                <li>Items stay in the cart automatically — they are never removed when leaving camera view.</li>
+                <li>If an item is uncertain, it appears in the "Needs a look" tray above for instant confirmation.</li>
+                <li>Click "Wrong item?" on any detected line in the cart to swap it to the correct catalog item.</li>
+                <li>Transactions are atomic with GST invoice calculation and instant stock deduction.</li>
+              </ul>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Main Grid: Left = Video Feed & Review Tray, Right = Cart Panel */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         {/* Camera / CV Feed */}
-        <div className="lg:col-span-7 space-y-4">
+        <div className="lg:col-span-7 flex flex-col min-h-0 gap-3">
           {/* Review Tray: "Needs a look" */}
           <ReviewTray
             candidates={cart.review_candidates || []}
@@ -379,27 +421,17 @@ export const CashierPage: React.FC = () => {
             onNotAProduct={handleNotAProductForCandidate}
           />
 
-          <CameraFeed
-            onDetections={handleDetections}
-            onFrameCaptured={handleFrameCaptured}
-            isProcessingCart={isProcessingCart}
-          />
-
-          {/* Quick Shortcuts / Operator Guide */}
-          <div className="rv-glass rounded-[14px] p-4 text-xs text-[#b8b5c0]">
-            <h4 className="font-semibold text-[#f7f7f8] mb-1.5">POS Operator Guide:</h4>
-            <ul className="list-disc list-inside space-y-1 text-[11px] text-[#b8b5c0]">
-              <li>Place items in the camera view to automatically identify and add them to the cart.</li>
-              <li>Items stay in the cart automatically — they are never removed when leaving camera view.</li>
-              <li>If an item is uncertain, it appears in the "Needs a look" tray above for instant confirmation.</li>
-              <li>Click "Wrong item?" on any detected line in the cart to swap it to the correct catalog item.</li>
-              <li>Transactions are atomic with GST invoice calculation and instant stock deduction.</li>
-            </ul>
+          <div className="flex-1 min-h-0">
+            <CameraFeed
+              onDetections={handleDetections}
+              onFrameCaptured={handleFrameCaptured}
+              isProcessingCart={isProcessingCart}
+            />
           </div>
         </div>
 
         {/* Dynamic Cart & Checkout */}
-        <div className="lg:col-span-5 h-[calc(100vh-10rem)] sticky top-20">
+        <div className="lg:col-span-5 flex flex-col min-h-0 h-full">
           <CartPanel
             cart={cart}
             onUpdateQuantity={handleUpdateQuantity}
