@@ -8,6 +8,7 @@ import {
   TopProductEntry,
   SummaryKPIs,
   LowStockAlert,
+  Product,
 } from '../types';
 import { DASHBOARD_TOP_GLOW_URL } from '../components/RoyalVioletSky';
 import {
@@ -15,6 +16,9 @@ import {
   Area,
   BarChart,
   Bar,
+  PieChart,
+  Pie,
+  Cell,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -47,12 +51,24 @@ const TIMELINE_OPTIONS: Array<{
   { key: '30d', label: '30d', kpiLabel: 'Over the last 30 days', chartSubtitle: 'Gross revenue in ₹ (daily, last 30d)', kpiDays: 30 },
 ];
 
+const PIE_COLORS = ['#9312ff', '#c77dff', '#45b558', '#38bdf8', '#f59e0b', '#ec4899'];
+
+const TOOLTIP_STYLE = {
+  backgroundColor: '#0b0812',
+  borderColor: 'rgba(147, 18, 255, 0.35)',
+  borderRadius: '0.75rem',
+  fontSize: '12px',
+  color: '#f7f7f8',
+};
+
 export const AdminDashboardPage: React.FC = () => {
   const [timeline, setTimeline] = useState<TimelineRange>('30d');
+  const [topMetric, setTopMetric] = useState<'qty' | 'revenue'>('qty');
   const [kpis, setKpis] = useState<SummaryKPIs | null>(null);
   const [timelineData, setTimelineData] = useState<RevenueTimelineEntry[]>([]);
   const [topProducts, setTopProducts] = useState<TopProductEntry[]>([]);
   const [lowStockAlerts, setLowStockAlerts] = useState<LowStockAlert[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [restockingId, setRestockingId] = useState<number | null>(null);
 
@@ -61,11 +77,12 @@ export const AdminDashboardPage: React.FC = () => {
   const fetchDashboardData = async () => {
     setIsLoading(true);
     try {
-      const [kpiResult, revResult, topResult, lowResult] = await Promise.allSettled([
+      const [kpiResult, revResult, topResult, lowResult, prodResult] = await Promise.allSettled([
         analyticsApi.getKPIs(activeOption.kpiDays, activeOption.kpiHours),
         analyticsApi.getRevenueTimeline(timeline),
-        analyticsApi.getTopProducts(6),
+        analyticsApi.getTopProducts(18),
         analyticsApi.getLowStockAlerts(),
+        productsApi.list({ limit: 100 }),
       ]);
 
       if (kpiResult.status === 'fulfilled') {
@@ -104,6 +121,12 @@ export const AdminDashboardPage: React.FC = () => {
       } else {
         console.error('Failed to load low stock alerts:', lowResult.reason);
       }
+
+      if (prodResult.status === 'fulfilled') {
+        setProducts(prodResult.value);
+      } else {
+        console.error('Failed to load products for inventory analytics:', prodResult.reason);
+      }
     } finally {
       setIsLoading(false);
     }
@@ -121,8 +144,12 @@ export const AdminDashboardPage: React.FC = () => {
         quantity: 10,
         reason: 'QUICK_RESTOCK_DASHBOARD',
       });
-      const updatedLow = await analyticsApi.getLowStockAlerts();
-      setLowStockAlerts(updatedLow);
+      const [updatedLow, updatedProds] = await Promise.allSettled([
+        analyticsApi.getLowStockAlerts(),
+        productsApi.list({ limit: 100 }),
+      ]);
+      if (updatedLow.status === 'fulfilled') setLowStockAlerts(updatedLow.value);
+      if (updatedProds.status === 'fulfilled') setProducts(updatedProds.value);
     } catch (err) {
       console.error('Failed to quick restock:', err);
       alert('Failed to restock item.');
@@ -157,11 +184,81 @@ export const AdminDashboardPage: React.FC = () => {
     invoices: d.invoice_count,
   }));
 
-  const topProductsChartData = topProducts.map((p) => ({
-    name: p.product_name.length > 14 ? p.product_name.substring(0, 14) + '...' : p.product_name,
+  const topProductsChartData = topProducts.slice(0, 6).map((p) => ({
+    name: p.product_name.length > 14 ? p.product_name.slice(0, 14) + '...' : p.product_name,
     qty: p.total_qty,
     revenue: Math.round(p.total_revenue_paise / 100),
   }));
+
+  // Pie 1: Revenue Share by Product (top 5 + Others)
+  const productRevenuePieData = (() => {
+    const sorted = [...topProducts].sort((a, b) => b.total_revenue_paise - a.total_revenue_paise);
+    const top5 = sorted.slice(0, 5).map((p, idx) => ({
+      name: p.product_name,
+      value: Math.round(p.total_revenue_paise / 100),
+      qty: p.total_qty,
+      color: PIE_COLORS[idx % PIE_COLORS.length],
+    }));
+    const othersPaise = sorted.slice(5).reduce((sum, p) => sum + p.total_revenue_paise, 0);
+    const othersQty = sorted.slice(5).reduce((sum, p) => sum + p.total_qty, 0);
+    if (othersPaise > 0) {
+      top5.push({
+        name: 'Others',
+        value: Math.round(othersPaise / 100),
+        qty: othersQty,
+        color: PIE_COLORS[5],
+      });
+    }
+    return top5.filter((d) => d.value > 0);
+  })();
+  const totalProductPieRevenue = productRevenuePieData.reduce((s, d) => s + d.value, 0);
+
+  // Pie 2: Sales by Category (join topProducts with products by product_id)
+  const categoryPieData = (() => {
+    const catById = new Map<number, string>();
+    products.forEach((p) => catById.set(p.id, p.category || 'General'));
+    const agg = new Map<string, { revenue: number; qty: number }>();
+    topProducts.forEach((tp) => {
+      const cat = catById.get(tp.product_id) || 'General';
+      const prev = agg.get(cat) || { revenue: 0, qty: 0 };
+      agg.set(cat, {
+        revenue: prev.revenue + Math.round(tp.total_revenue_paise / 100),
+        qty: prev.qty + tp.total_qty,
+      });
+    });
+    return Array.from(agg.entries())
+      .map(([name, vals], idx) => ({
+        name,
+        value: vals.revenue,
+        qty: vals.qty,
+        color: PIE_COLORS[idx % PIE_COLORS.length],
+      }))
+      .sort((a, b) => b.value - a.value)
+      .slice(0, 6);
+  })();
+  const totalCategoryRevenue = categoryPieData.reduce((s, d) => s + d.value, 0);
+
+  // Pie 3: Inventory Stock Health across active SKUs
+  const activeProducts = products.filter((p) => p.is_active);
+  const stockHealthData = (() => {
+    let healthy = 0;
+    let low = 0;
+    let out = 0;
+    activeProducts.forEach((p) => {
+      if (p.stock <= 0) out += 1;
+      else if (p.stock <= p.reorder_level) low += 1;
+      else healthy += 1;
+    });
+    return [
+      { name: 'Healthy Stock', value: healthy, color: '#45b558' },
+      { name: 'Low Stock', value: low, color: '#f59e0b' },
+      { name: 'Out of Stock', value: out, color: '#f03b2a' },
+    ].filter((d) => d.value > 0);
+  })();
+  const totalStockValuePaise = activeProducts.reduce(
+    (sum, p) => sum + Math.max(0, p.stock) * p.price_paise,
+    0
+  );
 
   return (
     <div className="w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
@@ -370,36 +467,267 @@ export const AdminDashboardPage: React.FC = () => {
 
           {/* Top Selling Products (BarChart) */}
           <div className="lg:col-span-5 rv-card rounded-2xl p-5">
-            <div className="flex items-center justify-between mb-5">
+            <div className="flex items-center justify-between gap-2 mb-5">
               <div>
                 <h3 className="text-sm font-semibold text-[#f7f7f8]">Top Selling Products</h3>
-                <p className="text-xs text-[#b8b5c0]">Highest quantity sold</p>
+                <p className="text-xs text-[#b8b5c0]">
+                  {topMetric === 'qty' ? 'Highest quantity sold' : 'Highest gross revenue (₹)'}
+                </p>
+              </div>
+              <div className="bg-black/50 border border-white/10 rounded-full p-0.5 flex gap-0.5">
+                <button
+                  onClick={() => setTopMetric('qty')}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-colors ${
+                    topMetric === 'qty'
+                      ? 'rv-btn-primary text-white'
+                      : 'text-[#b8b5c0] hover:text-[#f7f7f8]'
+                  }`}
+                >
+                  Units
+                </button>
+                <button
+                  onClick={() => setTopMetric('revenue')}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-colors ${
+                    topMetric === 'revenue'
+                      ? 'rv-btn-primary text-white'
+                      : 'text-[#b8b5c0] hover:text-[#f7f7f8]'
+                  }`}
+                >
+                  Revenue
+                </button>
               </div>
             </div>
 
             <div className="h-72 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={topProductsChartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <BarChart data={topProductsChartData} margin={{ top: 10, right: 10, left: -12, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
                   <XAxis dataKey="name" stroke="#b8b5c0" fontSize={10} />
-                  <YAxis stroke="#b8b5c0" fontSize={11} />
+                  <YAxis
+                    stroke="#b8b5c0"
+                    fontSize={11}
+                    tickFormatter={(val) => (topMetric === 'revenue' ? `₹${val}` : `${val}`)}
+                  />
                   <Tooltip
-                    contentStyle={{
-                      backgroundColor: '#0b0812',
-                      borderColor: 'rgba(147, 18, 255, 0.35)',
-                      borderRadius: '0.75rem',
-                      fontSize: '12px',
-                      color: '#f7f7f8',
-                    }}
+                    contentStyle={TOOLTIP_STYLE}
                     formatter={(val: any, name: any) => [
-                      name === 'qty' ? `${val} units` : `₹${val}`,
+                      name === 'qty' ? `${val} units` : `₹${Number(val).toLocaleString('en-IN')}`,
                       name === 'qty' ? 'Units Sold' : 'Revenue',
                     ]}
                   />
-                  <Bar dataKey="qty" fill="#9312ff" radius={[6, 6, 0, 0]} />
+                  <Bar
+                    dataKey={topMetric}
+                    fill={topMetric === 'qty' ? '#9312ff' : '#c77dff'}
+                    radius={[6, 6, 0, 0]}
+                  />
                 </BarChart>
               </ResponsiveContainer>
             </div>
+          </div>
+        </div>
+
+        {/* Breakdown Pie Charts Row (3 balanced 4-col cards) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          {/* Revenue Share by Product */}
+          <div className="lg:col-span-4 rv-card rounded-2xl p-5 flex flex-col justify-between">
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                <h3 className="text-sm font-semibold text-[#f7f7f8]">Revenue Share</h3>
+                <p className="text-xs text-[#b8b5c0]">Top SKUs contribution to sales</p>
+              </div>
+              <span className="text-xs font-semibold text-[#c77dff] tabular-nums">
+                ₹{totalProductPieRevenue.toLocaleString('en-IN')}
+              </span>
+            </div>
+
+            {productRevenuePieData.length === 0 ? (
+              <div className="h-48 flex items-center justify-center text-xs text-[#b8b5c0]">
+                No product sales recorded yet.
+              </div>
+            ) : (
+              <>
+                <div className="h-48 w-full relative">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={productRevenuePieData}
+                        dataKey="value"
+                        nameKey="name"
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={48}
+                        outerRadius={74}
+                        paddingAngle={3}
+                        stroke="none"
+                      >
+                        {productRevenuePieData.map((entry) => (
+                          <Cell key={entry.name} fill={entry.color} />
+                        ))}
+                      </Pie>
+                      <Tooltip
+                        contentStyle={TOOLTIP_STYLE}
+                        formatter={(val: any, _name: any, item: any) => [
+                          `₹${Number(val).toLocaleString('en-IN')} (${item?.payload?.qty ?? 0} units)`,
+                          item?.payload?.name,
+                        ]}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+
+                <div className="mt-2 space-y-1.5">
+                  {productRevenuePieData.map((item) => {
+                    const pct = totalProductPieRevenue > 0 ? Math.round((item.value / totalProductPieRevenue) * 100) : 0;
+                    return (
+                      <div key={item.name} className="flex items-center justify-between text-xs">
+                        <div className="flex items-center space-x-2 min-w-0">
+                          <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
+                          <span className="text-[#f7f7f8] truncate">{item.name}</span>
+                        </div>
+                        <span className="text-[#b8b5c0] tabular-nums shrink-0 ml-2">
+                          ₹{item.value.toLocaleString('en-IN')} ({pct}%)
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+          </div>
+
+          {/* Sales by Category */}
+          <div className="lg:col-span-4 rv-card rounded-2xl p-5 flex flex-col justify-between">
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                <h3 className="text-sm font-semibold text-[#f7f7f8]">Category Mix</h3>
+                <p className="text-xs text-[#b8b5c0]">Revenue split across store categories</p>
+              </div>
+              <span className="text-xs font-semibold text-[#c77dff] tabular-nums">
+                {categoryPieData.length} {categoryPieData.length === 1 ? 'category' : 'categories'}
+              </span>
+            </div>
+
+            {categoryPieData.length === 0 ? (
+              <div className="h-48 flex items-center justify-center text-xs text-[#b8b5c0]">
+                No category sales recorded yet.
+              </div>
+            ) : (
+              <>
+                <div className="h-48 w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={categoryPieData}
+                        dataKey="value"
+                        nameKey="name"
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={48}
+                        outerRadius={74}
+                        paddingAngle={3}
+                        stroke="none"
+                      >
+                        {categoryPieData.map((entry) => (
+                          <Cell key={entry.name} fill={entry.color} />
+                        ))}
+                      </Pie>
+                      <Tooltip
+                        contentStyle={TOOLTIP_STYLE}
+                        formatter={(val: any, _name: any, item: any) => [
+                          `₹${Number(val).toLocaleString('en-IN')} (${item?.payload?.qty ?? 0} units)`,
+                          item?.payload?.name,
+                        ]}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+
+                <div className="mt-2 space-y-1.5">
+                  {categoryPieData.map((item) => {
+                    const pct = totalCategoryRevenue > 0 ? Math.round((item.value / totalCategoryRevenue) * 100) : 0;
+                    return (
+                      <div key={item.name} className="flex items-center justify-between text-xs">
+                        <div className="flex items-center space-x-2 min-w-0">
+                          <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
+                          <span className="text-[#f7f7f8] truncate">{item.name}</span>
+                        </div>
+                        <span className="text-[#b8b5c0] tabular-nums shrink-0 ml-2">
+                          {pct}% · {item.qty} units
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+          </div>
+
+          {/* Inventory Stock Health */}
+          <div className="lg:col-span-4 rv-card rounded-2xl p-5 flex flex-col justify-between">
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                <h3 className="text-sm font-semibold text-[#f7f7f8]">Inventory Health</h3>
+                <p className="text-xs text-[#b8b5c0]">Active SKU stock status & valuation</p>
+              </div>
+              <span className="text-xs font-semibold text-[#45b558] tabular-nums">
+                {formatRupees(totalStockValuePaise)}
+              </span>
+            </div>
+
+            {stockHealthData.length === 0 ? (
+              <div className="h-48 flex items-center justify-center text-xs text-[#b8b5c0]">
+                Inventory data unavailable.
+              </div>
+            ) : (
+              <>
+                <div className="h-48 w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={stockHealthData}
+                        dataKey="value"
+                        nameKey="name"
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={48}
+                        outerRadius={74}
+                        paddingAngle={3}
+                        stroke="none"
+                      >
+                        {stockHealthData.map((entry) => (
+                          <Cell key={entry.name} fill={entry.color} />
+                        ))}
+                      </Pie>
+                      <Tooltip
+                        contentStyle={TOOLTIP_STYLE}
+                        formatter={(val: any, name: any) => [`${val} SKUs`, name]}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+
+                <div className="mt-2 space-y-1.5">
+                  {stockHealthData.map((item) => {
+                    const pct = activeProducts.length > 0 ? Math.round((item.value / activeProducts.length) * 100) : 0;
+                    return (
+                      <div key={item.name} className="flex items-center justify-between text-xs">
+                        <div className="flex items-center space-x-2 min-w-0">
+                          <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
+                          <span className="text-[#f7f7f8] truncate">{item.name}</span>
+                        </div>
+                        <span className="text-[#b8b5c0] tabular-nums shrink-0 ml-2">
+                          {item.value} SKUs ({pct}%)
+                        </span>
+                      </div>
+                    );
+                  })}
+                  <div className="pt-1 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-[#b8b5c0]">
+                    <span>Total active catalog</span>
+                    <span className="text-[#f7f7f8] font-medium tabular-nums">{activeProducts.length} SKUs</span>
+                  </div>
+                </div>
+              </>
+            )}
           </div>
         </div>
 
