@@ -1,9 +1,12 @@
 import uuid
 import pytest
 from httpx import ASGITransport, AsyncClient
+from sqlalchemy import select
 
 from app.core.config import Settings, settings
+from app.core.database import AsyncSessionLocal
 from app.main import app
+from app.models.product import Product
 from app.seed_yolo_v2_products import MODEL_V2_CLASS_MANIFEST, PRODUCTS
 
 
@@ -29,6 +32,30 @@ def test_v2_manifest_matches_products_catalog():
 
 @pytest.mark.asyncio
 async def test_browser_detections_cart_sync_checkout_and_untrusted_input_validation(monkeypatch):
+    # Ensure the V2 demo product (amul_butter / V2-DEMO-001) exists in the DB even when only seed.py ran
+    async with AsyncSessionLocal() as db:
+        existing = (
+            await db.execute(select(Product).where(Product.detector_class == "amul_butter"))
+        ).scalar_one_or_none()
+        if existing is None:
+            _, name, category, sku, price_paise, stock = next(
+                row for row in PRODUCTS if row[0] == "amul_butter"
+            )
+            db.add(
+                Product(
+                    sku=sku,
+                    name=name,
+                    category=category,
+                    price_paise=price_paise,
+                    gst_rate=0,
+                    stock=stock,
+                    reorder_level=10,
+                    detector_class="amul_butter",
+                    is_active=True,
+                )
+            )
+            await db.commit()
+
     transport = ASGITransport(app=app)
     session_id = f"browser_sec_{uuid.uuid4().hex[:8]}"
 
