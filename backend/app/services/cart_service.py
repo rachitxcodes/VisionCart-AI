@@ -99,9 +99,9 @@ class TemporalFrameSmoother:
             self.reset_class(cls_name)
         else:
             self.confirmed_counts[cls_name] = level
-            for (c, l) in list(self.candidate_streaks.keys()):
-                if c == cls_name and l > level:
-                    self.candidate_streaks[(c, l)] = 0
+            for (c, lvl) in list(self.candidate_streaks.keys()):
+                if c == cls_name and lvl > level:
+                    self.candidate_streaks[(c, lvl)] = 0
 
     def reset_class(self, cls: str):
         """Remove a specific class from confirmed detections and clear its candidate streaks."""
@@ -109,9 +109,9 @@ class TemporalFrameSmoother:
         self.confirmed_counts.pop(cls_name, None)
         self.absent_streaks.pop(cls_name, None)
         self.ready_for_rescan.pop(cls_name, None)
-        for (c, l) in list(self.candidate_streaks.keys()):
+        for (c, lvl) in list(self.candidate_streaks.keys()):
             if c == cls_name:
-                self.candidate_streaks.pop((c, l), None)
+                self.candidate_streaks.pop((c, lvl), None)
 
     def reset(self):
         """Reset all internal streaks and confirmed counts (called on new sale / clear cart)."""
